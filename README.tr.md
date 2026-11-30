@@ -1,0 +1,65 @@
+# NextVoice — Bireysel Katılım ve İnsan Merkezli Ölçüm Verileri
+
+[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+
+> Bu özel depo Framework tanımından başlatılmıştır. Geliştirme, sürüm ve işletim hazırlığı ayrı inceleme gerektirir. Asıl Framework malzemesi ve geçmişi korunur.
+>
+> [Kaynak tanım](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVoice/README.tr.md) · [Planlama ve analiz](https://github.com/human-centered-computing/nextroadmap/tree/main/NextVoice)
+
+> **Yerelleştirme standardı:** İngilizce esas, varsayılan ve yedek dildir; Almanca, Türkçe ve Arapça zorunlu seçilebilir çevirilerdir. Mevcut ek diller korunabilir. Bkz. [HCC politikası](https://github.com/human-centered-computing/.github/blob/main/POLICIES.md#10-multilingual-and-universal-design).
+
+**Amaç:** NextVoice, bireylerin yalnızca sorun, şikâyet, fikir, itiraz ve çözüm önerilerini değil, **kurumsal müdahalelerin insan yaşamını ne ölçüde değiştirdiğini araştırmaya yarayan verileri** de iletebileceği NextLife uygulaması olarak planlanır.
+
+**Durum:** Bu depoda henüz çalışan NextVoice yazılımı, veri tabanı, API veya NextResult entegrasyonu yoktur; bu dosya uygulama tasarımıdır.
+
+## Depo ve modül bağımlılıkları
+
+- **Bağımsız ürün deposu:** [NextVoice](https://github.com/human-centered-computing/nextvoice)
+- [Framework depo kataloğu](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.tr.md)
+
+**İlgili modüller ve depolar (tasarım bağlantılarıdır; çalışan entegrasyon kanıtı değildir):**
+
+- [NextForm](https://github.com/human-centered-computing/nextform) · [Framework tanımı](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextForm/README.tr.md)
+- [NextTask](https://github.com/human-centered-computing/nexttask) · [Framework tanımı](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.tr.md)
+- [NextProject](https://github.com/human-centered-computing/nextproject) · [Framework tanımı](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.tr.md)
+- [NextResult](https://github.com/human-centered-computing/nextresult) · [Framework tanımı](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.tr.md)
+
+## NextVoice'un iki temel işlevi
+
+1. **Geri bildirim ve yönetime katılım:** Bireyin sorununu, ihtiyacını, önerisini, çözüm fikrini, talebini veya itirazını bildirmesi ve süreci izlemesi.
+2. **Bireysel insan merkezli etki ölçümü:** Gerektiğinde ve hukukî/etik koşullarla, müdahaleden **önce, süreç içinde ve sonra** deneyimlenen sorun yoğunluğu, harcanan zaman, maddi yük, erişilebilirlik, güvenlik, yaşam kalitesi, adalet, memnuniyet, beklenmeyen zararlar ve sorunun tekrarlaması hakkında yapılandırılmış ve açık uçlu veri toplanması.
+
+**Önemli ayrım:** Etki ölçümü için verilen her cevap yeni bir şikâyet değildir. `feedback` ve `outcome_measurement` amaçlarını ayrı kaydederiz; ilgili müdahaleye ancak uygun yetki ve hukukî dayanakla bağlarız.
+
+## NextVoice ve NextVote iş bölümü
+
+| Amaç | Uygulama |
+| --- | --- |
+| Bireyin sorun, öneri veya kendi deneyimini iletmesi | **NextVoice** |
+| Bir kişinin görev/proje sonrası deneyimini ve yaşamına etkisini bildirmesi | **NextVoice** |
+| Belirlenen kişilere/gruba aynı soruları sorarak **toplu bilgi** alınması | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.tr.md) — toplu anket/danışma |
+| Belirli yetkili kişi veya grubun tercih ve **kararının oylanması** | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.tr.md) — oylama/karar |
+| İki kaynağın ve uygulama kanıtlarının birlikte değerlendirilmesi | [NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.tr.md) |
+
+NextVote'un toplu bilgi toplaması, her sorunun bağlayıcı oy olduğu anlamına gelmez. Gizli oylar ile tanımlanabilir NextVoice kayıtları birleştirilemez.
+
+## Geri bildirimin üç etkisi ve sonuçların takibi
+
+Gerçek **geri bildirim** için kurumun üç etkisi ayrı değerlendirilir: **(1) yanıt ve bilgilendirme, (2) gerekiyorsa [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.tr.md) görevi, (3) gerekiyorsa yetkili onayıyla [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.tr.md) dönüşüm projesi**. Her üç değerlendirme belgelenir; her başvuru otomatik görev/proje oluşturmaz.
+
+Bu süreçlerin sonuçları insanların hayatını etkilediğinde NextVoice üzerinden yeniden ölçüm alınabilir. Hukuka uygun biçimde elde edilen bireysel gözlemler, NextVote'dan gelen toplu yanıtlar ve kurumsal uygulama kanıtlarıyla beraber NextResult'a değerlendirme girdisi olur.
+
+## Önerilen kayıt ve hak güvenceleri
+
+- **Başvuru:** `input_id`, `input_type` (geri bildirim / etki ölçümü), konu, tarih, dil/erişilebilirlik, sorumlu kurum ve görünürlük.
+- **Geri bildirim:** Sorun, öneri, kaynak kanıt, üç etki kararı, bildirim, durum ve itiraz.
+- **Ölçüm:** `measurement_id`, ilgili vaka/müdahale, ölçek veya soru sürümü, başlangıç/izlem dönemi, göstergeler, bireysel yanıtlar, belirsizlik ve ölçüm koşulları.
+- **Koruma:** Belirli amaç ve hukuki dayanak, gerektiğinde gönüllü katılım ve bilgilendirme, asgari veri, rol bazlı erişim, saklama süresi, hassas verileri koruma ve itiraz.
+
+Kişilere gereksiz kimlik bilgisi vermeleri dayatılamaz. Eksik ve olumsuz yanıtlar korunur. Tek kişinin deneyimi bütün nüfus için ölçülmüş etki sayılmaz.
+
+## İnsan ve yapay zekâ ortaklığı
+
+Yapay zekâ dil desteği, sınıflandırma, özetleme, benzer sorunları birleştirme ve ölçümde tutarlılık kontrolü yapabilir. İnsanlar soru ve göstergeleri belirler, olası zararları inceler, sınıflandırma hatalarını düzeltir ve kararları onaylar. Algoritma değişiklikleri test, sürüm, denetim ve geri alma mekanizmasına bağlıdır.
+
+[NextResult değerlendirme algoritması](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.tr.md) · [Katılımcı Yönetişim](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.tr.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.tr.md)

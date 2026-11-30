@@ -1,0 +1,58 @@
+# NextVoice — Individuelle Beteiligung und Daten zu menschenzentrierten Wirkungen
+
+[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+
+> Dieses private Repository wurde anhand der Framework-Spezifikation eingerichtet. Implementierung, Veröffentlichung und Betriebsreife erfordern eine gesonderte Prüfung. Originalmaterial und Historie bleiben im Framework erhalten.
+>
+> [Quellspezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVoice/README.de.md) · [Planung und Analyse](https://github.com/human-centered-computing/nextroadmap/tree/main/NextVoice)
+
+> **Lokalisierungsstandard:** Englisch ist die maßgebliche Standard- und Ausweichsprache; Deutsch, Türkisch und Arabisch sind obligatorische auswählbare Übersetzungen. Bestehende zusätzliche Sprachen können beibehalten werden. Siehe [HCC-Richtlinie](https://github.com/human-centered-computing/.github/blob/main/POLICIES.md#10-multilingual-and-universal-design).
+
+**Zweck:** NextVoice ist als NextLife-Anwendung konzipiert, in der Menschen nicht nur Probleme, Beschwerden, Ideen, Einwände und Lösungsvorschläge mitteilen, sondern auch **individuelle Erfahrungen und Messdaten zu den tatsächlichen Auswirkungen institutioneller Maßnahmen** bereitstellen.
+
+**Status:** Konzeptdokumentation. In diesem Repository gibt es noch keine laufende NextVoice-Anwendung, Datenbank, API oder NextResult-Anbindung.
+
+## Repository und Modulabhängigkeiten
+
+- **Eigenständiges Produkt-Repository:** [NextVoice](https://github.com/human-centered-computing/nextvoice)
+- [Framework-Repository-Katalog](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.de.md)
+
+**Verbundene Module und Repositories (Entwurfsreferenzen, kein Nachweis laufender Integrationen):**
+
+- [NextForm](https://github.com/human-centered-computing/nextform) · [Framework-Spezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextForm/README.de.md)
+- [NextTask](https://github.com/human-centered-computing/nexttask) · [Framework-Spezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.de.md)
+- [NextProject](https://github.com/human-centered-computing/nextproject) · [Framework-Spezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md)
+- [NextResult](https://github.com/human-centered-computing/nextresult) · [Framework-Spezifikation](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.de.md)
+
+## Zwei Kernfunktionen
+
+1. **Beteiligung und Rückmeldung:** Bedürfnisse, Schwierigkeiten, Anliegen, Vorschläge, Einwände und Lösungswege einer einzelnen Person erfassen und die weitere Bearbeitung sichtbar machen.
+2. **Menschenzentrierte Wirkungsmessung:** Unter rechtlich und ethisch zulässigen Bedingungen individuelle Erfahrungen **vor, während und nach** einer Maßnahme erheben: Zeitaufwand, Kosten, Zugänglichkeit, Sicherheit, Lebensqualität, Fairness, verbleibende Probleme, unerwartete Schäden und erneutes Auftreten.
+
+**Nicht jede Messantwort ist eine neue Beschwerde.** Die Datentypen `feedback` und `outcome_measurement` erhalten unterschiedliche Zwecke und Zugriffsbeschränkungen.
+
+## Abgrenzung zu NextVote und NextResult
+
+| Zweck | Anwendung |
+| --- | --- |
+| Einzelne Person teilt ein Problem, eine Idee oder persönliche Erfahrung mit | **NextVoice** |
+| Individuelle Rückmeldung zur Wirkung eines erledigten Vorhabens | **NextVoice** |
+| Strukturierte **Sammelbefragung** einer definierten Gruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md), Befragungs-/Konsultationsmodus |
+| Abstimmung oder formale Entscheidung einer berechtigten Personengruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md), Abstimmungsmodus |
+| Gemeinsame Prüfung der Daten und der belegbaren menschlichen Wirkung | [NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.de.md) |
+
+Eine Sammelbefragung ist nicht automatisch eine verbindliche Wahl. Wo Stimmgeheimnis vorgeschrieben ist, werden individuelle Stimmabgaben von identifizierbaren NextVoice-Daten getrennt.
+
+## Drei Wirkungen und Ergebnisüberprüfung
+
+Für jede **eigentliche Rückmeldung** werden drei Dimensionen getrennt bewertet: **(1) begründete Antwort, (2) erforderliche [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md)-Aufgabe und (3) erforderliches, genehmigtes [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md)-Transformationsvorhaben**. Die Bewertungen sind erforderlich, nicht die automatische Erzeugung von Aufgaben oder Projekten.
+
+Nach der Maßnahme können individuelle Erfahrungen erneut erhoben und unter zulässigen Bedingungen mit NextVote-Gruppendaten und institutionellen Nachweisen durch NextResult bewertet werden.
+
+## Daten, Rechte und Mensch–KI-Zusammenarbeit
+
+Vorgesehene Kategorien: Eingabe-ID und Typ, Anliegen/Indikator, Bezug zur Maßnahme, Messinstrument-Version, Ausgangs- und Nachbeobachtungszeitraum, Quellen, Zugangsbeschränkungen, Freiwilligkeit und Rechtsgrundlage. Datenschutz, Datenminimierung, Barrierefreiheit, Einspruch, Schutz sensibler Angaben und nachvollziehbare Nichtantworten sind verpflichtende Designanforderungen.
+
+KI kann bei Übersetzung, Klassifikation, Zusammenfassung oder Qualitätsprüfung unterstützen. Menschen bestimmen Ziele, Indikatoren und Grenzen, prüfen Benachteiligungen und genehmigen Änderungen. Jede neue Version benötigt Tests, menschliche Freigabe und eine Rückrollmöglichkeit.
+
+[NextResult-Bewertungsverfahren](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.de.md) · [Partizipative Governance](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.de.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.de.md)
