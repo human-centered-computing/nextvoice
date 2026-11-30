@@ -10,7 +10,7 @@
 
 **Amaç:** NextVoice, bireylerin yalnızca sorun, şikâyet, fikir, itiraz ve çözüm önerilerini değil, **kurumsal müdahalelerin insan yaşamını ne ölçüde değiştirdiğini araştırmaya yarayan verileri** de iletebileceği NextLife uygulaması olarak planlanır.
 
-**Durum:** Bu depoda henüz çalışan NextVoice yazılımı, veri tabanı, API veya NextResult entegrasyonu yoktur; bu dosya uygulama tasarımıdır.
+**Uygulama durumu:** İlk pilot; giriş sonrası geri bildirim gönderme ve yalnızca kendi kayıtlarını takip etme işlevlerini içerir. Aşağıdaki üç etki akışı ve sonuç ölçümleri sonraki aşamalardır. Üretim yayını öncesi bağımsız inceleme gerekir.
 
 ## Depo ve modül bağımlılıkları
 
@@ -63,3 +63,21 @@ Kişilere gereksiz kimlik bilgisi vermeleri dayatılamaz. Eksik ve olumsuz yanı
 Yapay zekâ dil desteği, sınıflandırma, özetleme, benzer sorunları birleştirme ve ölçümde tutarlılık kontrolü yapabilir. İnsanlar soru ve göstergeleri belirler, olası zararları inceler, sınıflandırma hatalarını düzeltir ve kararları onaylar. Algoritma değişiklikleri test, sürüm, denetim ve geri alma mekanizmasına bağlıdır.
 
 [NextResult değerlendirme algoritması](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.tr.md) · [Katılımcı Yönetişim](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.tr.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.tr.md)
+
+## İlk geri bildirim pilotu
+
+Java 21 / Spring Boot 3.5.16 servis, PostgreSQL 16 ve sürümlü veritabanı geçişi. NextID oturumunun imzası, kaynağı, süresi, kullanıcı kimliği ve `nextvoice-api` hedefi doğrulanır. Giriş yapan herkes başvurabilir; liste ve detay sorguları yalnızca kayıt sahibine açıktır. Girişsiz istek reddedilir; başka kişinin kaydı 404 döner. Aynı kullanıcının tekrar gönderimi aynı anahtarla tek kayıt oluşturur; farklı içerikle anahtar tekrar kullanımı reddedilir. Boyut, sayfalama ve önbellek kısıtları uygulanır; metin ve oturum anahtarları günlüğe yazılmaz.
+
+Ortak NextLife ekranında form, gerçek takip numarası, kişisel liste ve detay EN/TR/DE/AR dillerindedir; Arapça sağdan sola çalışır. Eski uzun ana sayfa metninde Almanca için İngilizce yedek kullanılır. Yalnız ALINDI durumu uygulanmıştır; yanıt, görevlendirme, proje, dosya ve yapay zekâ entegrasyonu henüz yoktur. Gerçek veriler Git/imaja eklenmez. Geliştirici testleri bağımsız kabul veya üretim güvenliği kanıtı değildir.
+
+```bash
+# Product tests / artifact
+mvn -B -f backend/pom.xml verify
+# Reproducible Java 21 build, including tests
+docker build -t hcc/nextvoice:local .
+# Harran institution configuration
+cd ../nextconfig/harran.edu.tr/NextVoice
+./run.sh up -d --build
+# Prepared direct Docker command
+docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
+```

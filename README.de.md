@@ -10,7 +10,7 @@
 
 **Zweck:** NextVoice ist als NextLife-Anwendung konzipiert, in der Menschen nicht nur Probleme, Beschwerden, Ideen, Einwände und Lösungsvorschläge mitteilen, sondern auch **individuelle Erfahrungen und Messdaten zu den tatsächlichen Auswirkungen institutioneller Maßnahmen** bereitstellen.
 
-**Status:** Konzeptdokumentation. In diesem Repository gibt es noch keine laufende NextVoice-Anwendung, Datenbank, API oder NextResult-Anbindung.
+**Implementierungsstatus:** Der erste Pilot ermöglicht authentifiziertes Feedback und die Nachverfolgung eigener Einträge. Die weiteren drei Wirkungspfade und Ergebnismessungen bleiben geplant. Vor einer Produktionsfreigabe ist eine unabhängige Prüfung erforderlich.
 
 ## Repository und Modulabhängigkeiten
 
@@ -56,3 +56,21 @@ Vorgesehene Kategorien: Eingabe-ID und Typ, Anliegen/Indikator, Bezug zur Maßna
 KI kann bei Übersetzung, Klassifikation, Zusammenfassung oder Qualitätsprüfung unterstützen. Menschen bestimmen Ziele, Indikatoren und Grenzen, prüfen Benachteiligungen und genehmigen Änderungen. Jede neue Version benötigt Tests, menschliche Freigabe und eine Rückrollmöglichkeit.
 
 [NextResult-Bewertungsverfahren](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.de.md) · [Partizipative Governance](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.de.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.de.md)
+
+## Erster Feedback-Pilot
+
+Java 21 / Spring Boot 3.5.16, PostgreSQL 16 und versionierte Migration. NextID-Signatur, Aussteller, Ablaufzeit, Subjekt und Zielgruppe `nextvoice-api` werden geprüft. Angemeldete Personen dürfen senden; Listen und Details sind auf den Eigentümer begrenzt. Anonyme Anfragen werden abgewiesen, fremde Einträge liefern 404. Idempotenz verhindert doppelte Übermittlungen; widersprüchliche Wiederverwendung wird abgewiesen. Eingabegrenzen, Paginierung und no-store gelten; Inhalte und Tokens werden nicht protokolliert.
+
+Die gemeinsame Oberfläche bietet Formular, echte Vorgangsnummer, persönliche Liste und Details in EN/TR/DE/AR mit arabischem RTL. Ältere lange Startseitentexte fallen auf Englisch zurück. Nur EMPFANGEN ist implementiert; Antworten, Aufgaben, Projekte, Anhänge und KI sind noch nicht integriert. Reale Daten bleiben außerhalb von Git und Images. Entwicklertests ersetzen keine unabhängige Abnahme oder Produktionsprüfung.
+
+```bash
+# Product tests / artifact
+mvn -B -f backend/pom.xml verify
+# Reproducible Java 21 build, including tests
+docker build -t hcc/nextvoice:local .
+# Harran institution configuration
+cd ../nextconfig/harran.edu.tr/NextVoice
+./run.sh up -d --build
+# Prepared direct Docker command
+docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
+```

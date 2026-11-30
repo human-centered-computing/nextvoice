@@ -1,0 +1,44 @@
+package org.hcc.nextvoice;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/nextvoice/feedback")
+class FeedbackApi {
+    enum Kind { PROBLEM, SUGGESTION, REQUEST, COMPLAINT, OBJECTION, OTHER }
+    record Create(@NotNull Kind kind, @NotBlank @Size(max=160) String title,
+                  @NotBlank @Size(min=10,max=10000) String description,
+                  @NotNull @Pattern(regexp="en|tr|de|ar") String language) { }
+    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt) { }
+    record Detail(UUID id, String trackingNumber, String kind, String title, String description,
+                  String status, String language, Instant createdAt) { }
+    record Listing(List<Item> items, int page, int pageSize, long total, boolean hasNext) { }
+    private final FeedbackService service;
+    FeedbackApi(FeedbackService service) { this.service=service; }
+    @PostMapping
+    ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt principal, @RequestHeader("Idempotency-Key") UUID key,
+                                  @Valid @RequestBody Create request) {
+        var result=service.create(principal.getSubject(),key,request);
+        var response=ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
+                .cacheControl(CacheControl.noStore()).location(URI.create("/api/nextvoice/feedback/"+result.feedback().publicId));
+        return response.body(service.detail(result.feedback()));
+    }
+    @GetMapping
+    ResponseEntity<Listing> list(@AuthenticationPrincipal Jwt principal, @RequestParam(defaultValue="0") int page,
+                                 @RequestParam(defaultValue="20") int size) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.list(principal.getSubject(),page,size));
+    }
+    @GetMapping("/{id}")
+    ResponseEntity<Detail> detail(@AuthenticationPrincipal Jwt principal,@PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.detail(service.find(principal.getSubject(),id)));
+    }
+}

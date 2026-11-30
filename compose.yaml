@@ -1,0 +1,29 @@
+name: nextvoice
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nextvoice
+      POSTGRES_USER: nextvoice
+      POSTGRES_PASSWORD: ${NEXTVOICE_DB_PASSWORD:?Provide a private runtime password}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextvoice -d nextvoice"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    image: hcc/nextvoice:local
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NEXTVOICE_DATABASE_URL: jdbc:postgresql://db:5432/nextvoice
+      NEXTVOICE_DB_USER: nextvoice
+      NEXTVOICE_DB_PASSWORD: ${NEXTVOICE_DB_PASSWORD:?Provide a private runtime password}
+      NEXTVOICE_ISSUER_URI: ${NEXTVOICE_ISSUER_URI:?Provide the trusted issuer}
+      NEXTVOICE_JWKS_URI: ${NEXTVOICE_JWKS_URI:?Provide the trusted JWKS URL}
+    ports: ["127.0.0.1:8197:8099"]
+volumes:
+  data:
