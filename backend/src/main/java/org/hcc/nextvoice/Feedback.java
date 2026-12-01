@@ -18,5 +18,10 @@ class Feedback {
     @Column(name="content_language", nullable=false, length=2) String language;
     @Column(nullable=false, length=24) String status;
     @Column(name="created_at", nullable=false) Instant createdAt;
+    @Column(name="unit_id",length=100) String unitId;
+    @Column(name="unit_name",length=200) String unitName;
+    @Column(name="unit_kind",length=24) String unitKind;
+    @Column(name="destination_type",nullable=false,length=24) String destinationType;
+    @Column(name="destination_id",nullable=false,length=100) String destinationId;
     protected Feedback() { }
 }

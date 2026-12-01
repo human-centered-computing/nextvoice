@@ -14,20 +14,22 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/nextvoice/feedback")
 class FeedbackApi {
-    enum Kind { PROBLEM, SUGGESTION, REQUEST, COMPLAINT, OBJECTION, OTHER }
+    enum Kind { PROBLEM, SUGGESTION, REQUEST, COMPLAINT, OBJECTION, OTHER, APPRECIATION, THANKS }
     record Create(@NotNull Kind kind, @NotBlank @Size(max=160) String title,
                   @NotBlank @Size(min=10,max=10000) String description,
-                  @NotNull @Pattern(regexp="en|tr|de|ar") String language) { }
-    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt) { }
+                  @NotNull @Pattern(regexp="en|tr|de|ar") String language,
+                  @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId) { }
+    record Destination(String type,String id,String unitId,String unitName,String unitKind) { }
+    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination) { }
     record Detail(UUID id, String trackingNumber, String kind, String title, String description,
-                  String status, String language, Instant createdAt) { }
+                  String status, String language, Instant createdAt, Destination destination) { }
     record Listing(List<Item> items, int page, int pageSize, long total, boolean hasNext) { }
     private final FeedbackService service;
     FeedbackApi(FeedbackService service) { this.service=service; }
     @PostMapping
     ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt principal, @RequestHeader("Idempotency-Key") UUID key,
                                   @Valid @RequestBody Create request) {
-        var result=service.create(principal.getSubject(),key,request);
+        var result=service.create(principal.getSubject(),key,request,principal.getTokenValue());
         var response=ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .cacheControl(CacheControl.noStore()).location(URI.create("/api/nextvoice/feedback/"+result.feedback().publicId));
         return response.body(service.detail(result.feedback()));

@@ -81,3 +81,7 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## Unreleased routing draft
+
+هذا الفرع مسودة للخدمة الخلفية وليس النسخة المنشورة. التقدير والشكر ومعلومات الهدف نماذج أولية. هوية الخدمة وواجهة الاختيار والقبول الكامل لم تكتمل بعد. نشر الفرع لا يعني الإذن بالتشغيل.

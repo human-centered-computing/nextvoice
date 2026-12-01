@@ -32,3 +32,9 @@ management:
 nextvoice:
   security:
     audience: nextvoice-api
+
+  routing:
+    default-pool: ${NEXTVOICE_DEFAULT_POOL:central-feedback}
+  nextorg:
+    url: ${NEXTORG_URL}
+    institution-id: ${NEXTVOICE_INSTITUTION_ID}

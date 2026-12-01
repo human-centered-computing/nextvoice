@@ -81,3 +81,7 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## Unreleased routing draft
+
+Bu dal takdir/teşekkür ve birime yönlendirme için tamamlanmamış arka uç taslağıdır; çalışan pilot sürümü değildir. Hedef bilgisi ve ileri veritabanı geçişi prototiplenmiştir. Birim sorgusunda kullanıcı belirteci iletimi yerine dar kapsamlı servis kimliği hazırlanmalıdır. Birim seçim ekranı, kurum dağıtım ayarları ve uçtan uca kabul henüz tamamlanmadı. Dalın yüklenmesi dağıtım onayı değildir; çalışan kaynak sabitini değiştirmeyin.

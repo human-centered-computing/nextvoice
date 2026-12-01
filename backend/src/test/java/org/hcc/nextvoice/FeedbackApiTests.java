@@ -4,6 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import org.junit.jupiter.api.*;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.*;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -40,10 +47,23 @@ class FeedbackApiTests {
             decoder.setJwtValidator(SecurityConfiguration.validators(ISSUER,"nextvoice-api"));return decoder;
         }
     }
+    static final String CATALOG="{\"institutionId\":\"synthetic.example\",\"units\":[{\"id\":\"faculty-a\",\"name\":\"Synthetic Faculty\",\"parentId\":null,\"active\":true,\"selectable\":true,\"category\":\"ACADEMIC\",\"kind\":\"UNIT\"},{\"id\":\"program-a\",\"name\":\"Synthetic Program\",\"parentId\":null,\"active\":true,\"selectable\":true,\"category\":\"PROGRAMS\",\"kind\":\"PROGRAM\"},{\"id\":\"inactive\",\"name\":\"Inactive Unit\",\"parentId\":null,\"active\":false,\"selectable\":true,\"category\":\"ACADEMIC\",\"kind\":\"UNIT\"},{\"id\":\"category\",\"name\":\"Category\",\"parentId\":null,\"active\":true,\"selectable\":false,\"category\":\"ACADEMIC\",\"kind\":\"CATEGORY\"}]}";
+    static final AtomicInteger directoryStatus=new AtomicInteger(200);
+    static final AtomicReference<String> directoryBody=new AtomicReference<>(CATALOG);
+    static HttpServer directory;
+    @DynamicPropertySource static void directoryProperties(DynamicPropertyRegistry properties) throws Exception {
+        directory=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        directory.createContext("/api/nextorg/units",exchange->{
+            if(exchange.getRequestHeaders().getFirst("Authorization")==null){exchange.sendResponseHeaders(401,-1);exchange.close();return;}
+            byte[] data=directoryBody.get().getBytes(StandardCharsets.UTF_8);exchange.getResponseHeaders().add("Content-Type","application/json");
+            exchange.sendResponseHeaders(directoryStatus.get(),data.length);exchange.getResponseBody().write(data);exchange.close();
+        });directory.start();properties.add("nextvoice.nextorg.url",()->"http://127.0.0.1:"+directory.getAddress().getPort());
+    }
+    @AfterAll static void stopDirectory() {if(directory!=null)directory.stop(0);}
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired FeedbackRepository repository;
-    @BeforeEach void clean() {repository.deleteAll();}
+    @BeforeEach void clean() {repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);}
     String token(String owner) {return token(owner,ISSUER,"nextvoice-api",Instant.now().plusSeconds(600));}
     String token(String owner,String issuer,String audience,Instant expires) {
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -113,4 +133,35 @@ class FeedbackApiTests {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.components").doesNotExist());
         mvc.perform(delete("/api/nextvoice/feedback/"+UUID.randomUUID()).header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isMethodNotAllowed());
     }
+    @Test void appreciationAndThanksAreExplicitKindsAndUnselectedRoutesCentrally() throws Exception {
+        for(String kind:List.of("APPRECIATION","THANKS")) {
+            var data=json.readTree(body("Positive feedback"));((com.fasterxml.jackson.databind.node.ObjectNode)data).put("kind",kind);
+            var result=json.readTree(create("participant-a",UUID.randomUUID(),json.writeValueAsString(data),201));
+            assertEquals(kind,result.get("kind").asText());assertEquals("CENTRAL",result.at("/destination/type").asText());
+            assertEquals("central-feedback",result.at("/destination/id").asText());assertTrue(result.at("/destination/unitId").isNull());
+        }
+    }
+    String routed(String id) throws Exception {
+        var data=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(body("Unit feedback"));data.put("unitId",id);return json.writeValueAsString(data);
+    }
+    @Test void acceptsOnlyActiveSelectableNextOrgEntriesAndPreservesTheirKinds() throws Exception {
+        var unit=json.readTree(create("participant-a",UUID.randomUUID(),routed("faculty-a"),201));
+        assertEquals("Synthetic Faculty",unit.at("/destination/unitName").asText());assertEquals("UNIT",unit.at("/destination/unitKind").asText());
+        var program=json.readTree(create("participant-a",UUID.randomUUID(),routed("program-a"),201));
+        assertEquals("PROGRAM",program.at("/destination/unitKind").asText());
+        for(String invalid:List.of("missing","inactive","category"))create("participant-a",UUID.randomUUID(),routed(invalid),400);
+        assertEquals(2,repository.count());
+    }
+    @Test void directoryOutageDoesNotPreventCentralIntakeButNeverSilentlyReroutesSelectedUnit() throws Exception {
+        directoryStatus.set(503);create("participant-a",UUID.randomUUID(),routed("faculty-a"),503);
+        create("participant-a",UUID.randomUUID(),body("Central feedback still works"),201);assertEquals(1,repository.count());
+    }
+    @Test void rejectsForeignInstitutionDirectoryAndRetainsIdempotentUnitSnapshot() throws Exception {
+        UUID key=UUID.randomUUID();var first=json.readTree(create("participant-a",key,routed("faculty-a"),201));
+        directoryStatus.set(503);var replay=json.readTree(create("participant-a",key,routed("faculty-a"),200));
+        assertEquals(first,replay);create("participant-a",key,body("Different routing"),409);
+        directoryStatus.set(200);directoryBody.set(CATALOG.replace("synthetic.example","other.example"));
+        create("participant-a",UUID.randomUUID(),routed("faculty-a"),503);assertEquals(1,repository.count());
+    }
+
 }

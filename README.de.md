@@ -74,3 +74,7 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## Unreleased routing draft
+
+Dieser Zweig enthält einen unvollständigen Backend-Entwurf für Anerkennung/Dank und Einheitenzuordnung, nicht den bereitgestellten Pilotstand. Ziel-Snapshots und eine Vorwärtsmigration sind prototypisiert. Die Weiterleitung des Benutzertokens muss vor dem Rollout durch eine eng begrenzte Dienstidentität ersetzt werden. Zielauswahl, Institutionskonfiguration und vollständige Ende-zu-Ende-Abnahme stehen aus. Veröffentlichung ist keine Bereitstellungsfreigabe.

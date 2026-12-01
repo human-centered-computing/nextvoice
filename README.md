@@ -81,3 +81,7 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## Unreleased routing draft
+
+This branch contains an incomplete positive-feedback and unit-routing backend draft. It is NOT the deployed pilot baseline (ff6be1486d9a7f85ba4fea453386e00536f78c38). Appreciation/thanks kinds, destination snapshots and a forward migration are prototyped. The draft still forwards the user token for directory lookup; replace this with the planned narrowly scoped service identity before rollout. The unit selector, institution deployment settings and complete end-to-end acceptance are pending. Do not change the institution source pin or apply the migration merely because this branch is published.
