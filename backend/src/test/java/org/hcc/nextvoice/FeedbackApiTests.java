@@ -96,7 +96,9 @@ class FeedbackApiTests {
     @Autowired CaseEventRepository caseEvents;
     @Autowired OrgReaderToken readerTokens;
     @Autowired IdentityReaderToken identityTokens;
-    @BeforeEach void clean() {caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
+    @Autowired UnitRepresentativeRepository representatives;
+    @Autowired RepresentativeAuditRepository representativeAudit;
+    @BeforeEach void clean() {representativeAudit.deleteAll();representatives.deleteAll();caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
     String token(String owner) {return token(owner,ISSUER,"nextvoice-api",Instant.now().plusSeconds(600));}
     String token(String owner,String issuer,String audience,Instant expires) {
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -302,4 +304,42 @@ class FeedbackApiTests {
         assertEquals(first.get("id"),json.readTree(create("participant-a",key,content,200)).get("id"));
         var changed=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(content);changed.put("unitId","faculty-a");create("participant-a",key,json.writeValueAsString(changed),409);
     }
+    String representative(String user,String scope){
+        var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
+        var claims=JwtClaimsSet.builder().issuer(ISSUER).subject(user).audience(List.of("nextvoice-api")).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600)).claim("institution_id",scope).build();
+        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(),claims)).getTokenValue();
+    }
+    String representativeManager(){return operator("synthetic.example","nextvoice.center.view","nextvoice.center.representatives");}
+    com.fasterxml.jackson.databind.JsonNode addRepresentative(String unit) throws Exception{
+        return json.readTree(mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("unitId",unit,"userId",BENEFICIARY)))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+    @Test void onlyExplicitCenterManagerCanMaintainRegisteredActiveUnitRepresentatives() throws Exception{
+        String body=json.writeValueAsString(Map.of("unitId","faculty-a","userId",BENEFICIARY));
+        mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+operator()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+operator("other.example","nextvoice.center.view","nextvoice.center.representatives")).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        beneficiaryEnabled.set(false);mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());beneficiaryEnabled.set(true);
+        var membership=addRepresentative("faculty-a");assertTrue(membership.get("active").asBoolean());assertEquals(1,representativeAudit.count());
+        mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isConflict());
+        mvc.perform(put("/api/nextvoice/center/representatives/"+membership.get("id").asText()).header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":0,\"active\":false}")).andExpect(status().isOk());
+        assertEquals(2,representativeAudit.count());mvc.perform(put("/api/nextvoice/center/representatives/"+membership.get("id").asText()).header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":0,\"active\":true}")).andExpect(status().isConflict());
+    }
+    @Test void representativeCanSupportOnlyCurrentAssignedUnitAndCannotReplyResolveOrReadOtherUnitNotes() throws Exception{
+        var membership=addRepresentative("program-a");String rep=representative(BENEFICIARY,"synthetic.example");String id=newCase().get("id").asText();
+        mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+rep)).andExpect(status().isNotFound());
+        action(operator(),id,"assign",UUID.randomUUID(),Map.of("version",0,"unitId","faculty-a","message","Private message to the other faculty."),200);
+        action(operator(),id,"assign",UUID.randomUUID(),Map.of("version",1,"unitId","program-a","message","Please investigate within the selected program."),200);
+        var detail=json.readTree(mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+rep)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());assertEquals(1,detail.get("events").size());
+        mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+representative("other-person","synthetic.example"))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+representative(BENEFICIARY,"other.example"))).andExpect(status().isForbidden());
+        UUID key=UUID.randomUUID();String note="{\"version\":2,\"message\":\"Internal program remedy proposal for the Center.\"}";
+        for(int attempt=0;attempt<2;attempt++)mvc.perform(post("/api/nextvoice/representative/feedback/"+id+"/support").header("Authorization","Bearer "+rep).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(note)).andExpect(status().isOk()).andExpect(jsonPath("$.caseVersion").value(3));
+        assertEquals(3,caseEvents.count());mvc.perform(get("/api/nextvoice/feedback/"+id).header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.events.length()").value(2));
+        mvc.perform(get("/api/nextvoice/center/feedback/"+id).header("Authorization","Bearer "+operator())).andExpect(status().isOk()).andExpect(jsonPath("$.events[2].audience").value("CENTER"));
+        action(rep,id,"resolve",UUID.randomUUID(),Map.of("version",3,"message","The representative cannot close this case."),403);
+        action(rep,id,"respond",UUID.randomUUID(),Map.of("version",3,"message","The representative cannot directly reply to the owner."),403);
+        mvc.perform(put("/api/nextvoice/center/representatives/"+membership.get("id").asText()).header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content("{\"version\":0,\"active\":false}")).andExpect(status().isOk());
+        mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+rep)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/nextvoice/representative/feedback/"+id+"/support").header("Authorization","Bearer "+rep).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(note)).andExpect(status().isNotFound());
+    }
+
 }

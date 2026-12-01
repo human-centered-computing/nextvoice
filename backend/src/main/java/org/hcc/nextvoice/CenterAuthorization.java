@@ -12,6 +12,9 @@ class CenterAuthorization {
     void require(Jwt principal,String action){
         Object realm=principal.getClaims().get("realm_access");Object roleValues=realm instanceof Map<?,?> map?map.get("roles"):null;
         if(!(roleValues instanceof Collection<?> roles)||!roles.contains("nextvoice.center.view")||!roles.contains("nextvoice.center."+action))deny();
+        scope(principal);
+    }
+    void scope(Jwt principal){
         Object scopes=principal.getClaims().get("institution_ids");
         if(institution.isBlank()||(!institution.equals(principal.getClaims().get("institution_id"))&&!(scopes instanceof Collection<?> values&&values.contains(institution))))deny();
     }
