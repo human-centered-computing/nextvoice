@@ -10,7 +10,7 @@
 
 **Zweck:** NextVoice ist als NextLife-Anwendung konzipiert, in der Menschen nicht nur Probleme, Beschwerden, Ideen, Einwände und Lösungsvorschläge mitteilen, sondern auch **individuelle Erfahrungen und Messdaten zu den tatsächlichen Auswirkungen institutioneller Maßnahmen** bereitstellen.
 
-**Status:** Konzeptdokumentation. In diesem Repository gibt es noch keine laufende NextVoice-Anwendung, Datenbank, API oder NextResult-Anbindung.
+**Implementierungsstatus:** Der erste Pilot ermöglicht authentifiziertes Feedback und die Nachverfolgung eigener Einträge. Die weiteren drei Wirkungspfade und Ergebnismessungen bleiben geplant. Vor einer Produktionsfreigabe ist eine unabhängige Prüfung erforderlich.
 
 ## Repository und Modulabhängigkeiten
 
@@ -56,3 +56,45 @@ Vorgesehene Kategorien: Eingabe-ID und Typ, Anliegen/Indikator, Bezug zur Maßna
 KI kann bei Übersetzung, Klassifikation, Zusammenfassung oder Qualitätsprüfung unterstützen. Menschen bestimmen Ziele, Indikatoren und Grenzen, prüfen Benachteiligungen und genehmigen Änderungen. Jede neue Version benötigt Tests, menschliche Freigabe und eine Rückrollmöglichkeit.
 
 [NextResult-Bewertungsverfahren](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.de.md) · [Partizipative Governance](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.de.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.de.md)
+
+## Erster Feedback-Pilot
+
+Java 21 / Spring Boot 3.5.16, PostgreSQL 16 und versionierte Migration. NextID-Signatur, Aussteller, Ablaufzeit, Subjekt und Zielgruppe `nextvoice-api` werden geprüft. Angemeldete Personen dürfen senden; Listen und Details sind auf den Eigentümer begrenzt. Anonyme Anfragen werden abgewiesen, fremde Einträge liefern 404. Idempotenz verhindert doppelte Übermittlungen; widersprüchliche Wiederverwendung wird abgewiesen. Eingabegrenzen, Paginierung und no-store gelten; Inhalte und Tokens werden nicht protokolliert.
+
+Die gemeinsame Oberfläche bietet Formular, echte Vorgangsnummer, persönliche Liste und Details in EN/TR/DE/AR mit arabischem RTL. Ältere lange Startseitentexte fallen auf Englisch zurück. Nur EMPFANGEN ist implementiert; Antworten, Aufgaben, Projekte, Anhänge und KI sind noch nicht integriert. Reale Daten bleiben außerhalb von Git und Images. Entwicklertests ersetzen keine unabhängige Abnahme oder Produktionsprüfung.
+
+```bash
+# Product tests / artifact
+mvn -B -f backend/pom.xml verify
+# Reproducible Java 21 build, including tests
+docker build -t hcc/nextvoice:local .
+# Harran institution configuration
+cd ../nextconfig/harran.edu.tr/NextVoice
+./run.sh up -d --build
+# Prepared direct Docker command
+docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
+```
+
+## NV-P02 — positives Feedback und Institutionsziele
+
+Anerkennung und Dank sind eigene Kategorien. Angemeldete Personen können eine aktive Einheit oder ein Programm wählen; ohne Auswahl gilt der zentrale Institutionspool. Gespeicherte Zielinformationen bleiben in Bestätigung und eigener Nachverfolgung erhalten. Dies ist qualitatives Feedback, kein Zufriedenheitswert.
+
+Die Zielabfrage verwendet eine Dienstidentität mit ausschließlich `nextorg.routing.read` und Institutionsbereich; Benutzertokens werden nicht weitergeleitet. Keine Identitätsverwaltung oder Organisationsänderung ist erlaubt. Ein nicht erreichbares gewähltes Ziel wird niemals stillschweigend zentral umgeleitet. Zentrale Einreichung bleibt ohne NextOrg möglich.
+
+Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. Vor der Vorwärtsmigration V2 eine private Datenbanksicherung erstellen; angewandtes V1 nicht ändern. 18 Backendtests und 47 gemeinsame Frontendtests bestanden. Aktueller Bereitstellungsnachweis: NextRoadmap NV-P02. Antwort-, Aufgaben- und Projektprozesse bleiben spätere Stufen.
+
+## NextVoiceCenter
+
+`/nextvoicecenter` ist ein geschützter Arbeitsbereich dieses Produkts. Exakte `nextvoice.center.view/create/assign/respond/resolve`-Rechte und Institutionsbereich steuern Warteschlange, Erstellung für registrierte NextID-Benutzer, Zuweisung, sichtbare Antworten und Lösung. Der Server setzt `NEXTVOICE_CENTER` unveränderlich, trennt Ersteller und Inhaber und bewahrt Originalziel/Verlauf. Ein eigener schreibgeschützter Identitätsleser liefert nur begrenzte ID/Benutzername/Anzeigename-Daten.
+
+Revisionen und Aktionsschlüssel verhindern Überschreiben/Duplikate. Gelöste Fälle können ohne künftigen Wiedereröffnungsprozess nicht geändert werden. Vor V3/V4 private Sicherung erstellen. NextTask-/Projektintegration und unabhängige Wirkungsnachweise bleiben spätere Arbeit.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.
+
+### NextVoiceResponse / unit representatives
+
+`/nextvoiceresponse` is a representative workspace of the NextVoice domain. Center manages registered NextID users under the exact `nextvoice.center.representatives` permission, plus Center view/institution scope. Active unit membership is a scoped resource authorization: it grants only that unit's currently assigned cases and support notes to Center, never institution-wide Center or identity-administrator access. Deactivation and reassignment are checked on each request. Support notes are CENTER-addressed and omitted from owner APIs. Other units' internal notes are not shown. Center retains user replies, assignment and final closure. V6 preserves membership state/version/audit and earlier case history. No email delivery is implied.
+
+Run the existing NextVoice API/UI and NextLife portal Docker services; this workspace does not require a separate database or identity service. Reproducible local acceptance is provided by NextConfig `scripts/check-nextvoice-response.py`.

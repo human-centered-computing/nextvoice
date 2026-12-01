@@ -10,7 +10,7 @@
 
 **Amaç:** NextVoice, bireylerin yalnızca sorun, şikâyet, fikir, itiraz ve çözüm önerilerini değil, **kurumsal müdahalelerin insan yaşamını ne ölçüde değiştirdiğini araştırmaya yarayan verileri** de iletebileceği NextLife uygulaması olarak planlanır.
 
-**Durum:** Bu depoda henüz çalışan NextVoice yazılımı, veri tabanı, API veya NextResult entegrasyonu yoktur; bu dosya uygulama tasarımıdır.
+**Uygulama durumu:** İlk pilot; giriş sonrası geri bildirim gönderme ve yalnızca kendi kayıtlarını takip etme işlevlerini içerir. Aşağıdaki üç etki akışı ve sonuç ölçümleri sonraki aşamalardır. Üretim yayını öncesi bağımsız inceleme gerekir.
 
 ## Depo ve modül bağımlılıkları
 
@@ -63,3 +63,45 @@ Kişilere gereksiz kimlik bilgisi vermeleri dayatılamaz. Eksik ve olumsuz yanı
 Yapay zekâ dil desteği, sınıflandırma, özetleme, benzer sorunları birleştirme ve ölçümde tutarlılık kontrolü yapabilir. İnsanlar soru ve göstergeleri belirler, olası zararları inceler, sınıflandırma hatalarını düzeltir ve kararları onaylar. Algoritma değişiklikleri test, sürüm, denetim ve geri alma mekanizmasına bağlıdır.
 
 [NextResult değerlendirme algoritması](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.tr.md) · [Katılımcı Yönetişim](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.tr.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.tr.md)
+
+## İlk geri bildirim pilotu
+
+Java 21 / Spring Boot 3.5.16 servis, PostgreSQL 16 ve sürümlü veritabanı geçişi. NextID oturumunun imzası, kaynağı, süresi, kullanıcı kimliği ve `nextvoice-api` hedefi doğrulanır. Giriş yapan herkes başvurabilir; liste ve detay sorguları yalnızca kayıt sahibine açıktır. Girişsiz istek reddedilir; başka kişinin kaydı 404 döner. Aynı kullanıcının tekrar gönderimi aynı anahtarla tek kayıt oluşturur; farklı içerikle anahtar tekrar kullanımı reddedilir. Boyut, sayfalama ve önbellek kısıtları uygulanır; metin ve oturum anahtarları günlüğe yazılmaz.
+
+Ortak NextLife ekranında form, gerçek takip numarası, kişisel liste ve detay EN/TR/DE/AR dillerindedir; Arapça sağdan sola çalışır. Eski uzun ana sayfa metninde Almanca için İngilizce yedek kullanılır. Yalnız ALINDI durumu uygulanmıştır; yanıt, görevlendirme, proje, dosya ve yapay zekâ entegrasyonu henüz yoktur. Gerçek veriler Git/imaja eklenmez. Geliştirici testleri bağımsız kabul veya üretim güvenliği kanıtı değildir.
+
+```bash
+# Product tests / artifact
+mvn -B -f backend/pom.xml verify
+# Reproducible Java 21 build, including tests
+docker build -t hcc/nextvoice:local .
+# Harran institution configuration
+cd ../nextconfig/harran.edu.tr/NextVoice
+./run.sh up -d --build
+# Prepared direct Docker command
+docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
+```
+
+## NV-P02 — olumlu geri bildirim ve kurum hedefleri
+
+Takdir ve teşekkür ayrı türlerdir. Giriş yapan kullanıcı aktif birim/program seçebilir; seçim yapılmazsa kurumun merkezi havuzu kullanılır. Kaydedilen hedef bilgisi onay ve kişisel takip ekranında korunur. Bu veri nitel geri bildirimdir; memnuniyet puanı değildir.
+
+Birim sorgusu yalnız `nextorg.routing.read` ve kurum kapsamı olan servis kimliğiyle yapılır; kullanıcı belirteci başka servise iletilmez. Servis kimliğine kimlik yönetimi ya da birim değiştirme yetkisi verilmez. Seçilen hedef sorgulanamıyorsa merkeze sessiz yönlendirme yapılmaz; merkezi gönderim birim servisi arızasında da çalışır.
+
+Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 18 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.
+
+## NextVoiceCenter
+
+`/nextvoicecenter`, NextVoice içindeki yetkili merkez ekranıdır. Görüntüleme, başkası adına kayıt, birime atama, yanıt ve çözme için ayrı `nextvoice.center.*` izinleri ve kurum kapsamı gerekir. Kayıtlı NextID kullanıcısı doğrulanır; sistem otomatik `NEXTVOICE_CENTER` kaynağını ve gerçek yetkiliyi kaydeder. Kaydı kişi kendi takibinde görür; gönderen merkez işaretini değiştiremez. Aktör kimliği denetim için içeride tutulur.
+
+İlk hedef ve atama geçmişi korunur. Sürüm ve işlem anahtarı eşzamanlı kaybı/tekrarı engeller. Çözülen kayıt yeniden açılmadan değiştirilemez; yeniden açma sonraki aşamadır. V3/V4 öncesinde özel yedek alınır. NextTask ve proje entegrasyonları bu kayıt yönlendirmesinden ayrıdır.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.
+
+### NextVoiceResponse / unit representatives
+
+`/nextvoiceresponse` is a representative workspace of the NextVoice domain. Center manages registered NextID users under the exact `nextvoice.center.representatives` permission, plus Center view/institution scope. Active unit membership is a scoped resource authorization: it grants only that unit's currently assigned cases and support notes to Center, never institution-wide Center or identity-administrator access. Deactivation and reassignment are checked on each request. Support notes are CENTER-addressed and omitted from owner APIs. Other units' internal notes are not shown. Center retains user replies, assignment and final closure. V6 preserves membership state/version/audit and earlier case history. No email delivery is implied.
+
+Run the existing NextVoice API/UI and NextLife portal Docker services; this workspace does not require a separate database or identity service. Reproducible local acceptance is provided by NextConfig `scripts/check-nextvoice-response.py`.

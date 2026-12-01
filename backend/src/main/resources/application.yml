@@ -1,0 +1,54 @@
+server:
+  port: ${PORT:8099}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  datasource:
+    url: ${NEXTVOICE_DATABASE_URL}
+    username: ${NEXTVOICE_DB_USER:nextvoice}
+    password: ${NEXTVOICE_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${NEXTVOICE_ISSUER_URI}
+          jwk-set-uri: ${NEXTVOICE_JWKS_URI}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+nextvoice:
+  security:
+    audience: nextvoice-api
+
+  routing:
+    default-pool: ${NEXTVOICE_DEFAULT_POOL:central-feedback}
+  nextorg:
+    url: ${NEXTORG_URL:}
+    institution-id: ${NEXTVOICE_INSTITUTION_ID:}
+    token-url: ${NEXTORG_TOKEN_URL:}
+    client-id: ${NEXTORG_CLIENT_ID:nextvoice-org-reader}
+    client-secret: ${NEXTORG_CLIENT_SECRET:}
+  identity:
+    admin-url: ${NEXTVOICE_IDENTITY_URL:}
+    token-url: ${NEXTVOICE_IDENTITY_TOKEN_URL:}
+    client-id: ${NEXTVOICE_IDENTITY_CLIENT_ID:nextvoice-identity-reader}
+    client-secret: ${NEXTVOICE_IDENTITY_CLIENT_SECRET:}
+
+  result:
+    url: ${NEXTRESULT_URL:}
+    token-url: ${NEXTRESULT_TOKEN_URL:}
+    client-id: ${NEXTRESULT_CLIENT_ID:nextvoice-result-writer}
+    client-secret: ${NEXTRESULT_CLIENT_SECRET:}
