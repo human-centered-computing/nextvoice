@@ -39,7 +39,7 @@ class SecurityConfiguration {
         return new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer),required);
     }
     @Bean Jackson2ObjectMapperBuilderCustomizer boundedJson() {
-        return builder -> builder.postConfigurer(mapper -> mapper.getFactory().setStreamReadConstraints(
-            StreamReadConstraints.builder().maxStringLength(12000).maxNestingDepth(8).maxNumberLength(20).maxDocumentLength(65536).build()));
+        return builder -> {builder.featuresToDisable(com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_FLOAT_AS_INT);builder.postConfigurer(mapper -> mapper.getFactory().setStreamReadConstraints(
+            StreamReadConstraints.builder().maxStringLength(12000).maxNestingDepth(8).maxNumberLength(20).maxDocumentLength(65536).build()));};
     }
 }

@@ -17,13 +17,17 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 class CenterService {
     private final FeedbackRepository feedback;
+    private final ClosureRepository closures;
+    private final ResultEvents resultEvents;
     private final IdentityDirectory identities;
     private final CaseEventRepository events;
     private final FeedbackService views;
     private final CenterAuthorization authorization;
     private final UnitDirectory units;
     private final TransactionTemplate transaction;
-    CenterService(FeedbackRepository feedback,CaseEventRepository events,FeedbackService views,CenterAuthorization authorization,UnitDirectory units,TransactionTemplate transaction,IdentityDirectory identities){
+    CenterService(FeedbackRepository feedback,CaseEventRepository events,FeedbackService views,CenterAuthorization authorization,UnitDirectory units,TransactionTemplate transaction,IdentityDirectory identities,ClosureRepository closures,ResultEvents resultEvents){
+        this.resultEvents=resultEvents;
+        this.closures=closures;
         this.identities=identities;this.feedback=feedback;this.events=events;this.views=views;this.authorization=authorization;this.units=units;this.transaction=transaction;
     }
     java.util.List<IdentityDirectory.Person> people(Jwt identity,String query){authorization.require(identity,"create");return identities.search(query);}
@@ -55,6 +59,7 @@ class CenterService {
                 feedback.saveAndFlush(value);
                 CaseEvent event=new CaseEvent();event.id=UUID.randomUUID();event.feedbackId=id;event.requestKey=key;event.payloadHash=hash;event.operation=operation;event.message=text;event.audience=operation.equals("ASSIGNED")?"UNIT":"SUBMITTER";event.actor=identity.getSubject();
                 event.unitId=value.currentUnitId;event.unitName=value.currentUnitName;event.unitKind=value.currentUnitKind;event.caseVersion=value.caseVersion;event.createdAt=now;events.saveAndFlush(event);
+                if(operation.equals("RESOLVED")){var closure=new ClosureRequest();closure.id=UUID.randomUUID();closure.feedbackId=id;closure.requestKey=key;closure.requestedVersion=value.caseVersion;closure.state="REQUESTED";closure.createdAt=now;closures.saveAndFlush(closure);resultEvents.enqueue(closure,id,"voice.closure_invited.v1");}
             });
         }catch(DataIntegrityViolationException|ObjectOptimisticLockingFailureException error){
             var duplicate=events.findByFeedbackIdAndRequestKey(id,key);if(duplicate.isPresent())return replay(id,hash,duplicate.get());conflict();

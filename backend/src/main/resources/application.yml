@@ -46,3 +46,9 @@ nextvoice:
     token-url: ${NEXTVOICE_IDENTITY_TOKEN_URL:}
     client-id: ${NEXTVOICE_IDENTITY_CLIENT_ID:nextvoice-identity-reader}
     client-secret: ${NEXTVOICE_IDENTITY_CLIENT_SECRET:}
+
+  result:
+    url: ${NEXTRESULT_URL:}
+    token-url: ${NEXTRESULT_TOKEN_URL:}
+    client-id: ${NEXTRESULT_CLIENT_ID:nextvoice-result-writer}
+    client-secret: ${NEXTRESULT_CLIENT_SECRET:}

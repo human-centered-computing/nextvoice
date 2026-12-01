@@ -21,7 +21,8 @@ class FeedbackService {
     private final TransactionTemplate transaction;
     private final UnitDirectory units;
     private final CaseEventRepository events;
-    FeedbackService(FeedbackRepository repository,TransactionTemplate transaction,UnitDirectory units,CaseEventRepository events) { this.repository=repository;this.transaction=transaction;this.units=units;this.events=events; }
+    private final ClosureRepository closures;
+    FeedbackService(FeedbackRepository repository,TransactionTemplate transaction,UnitDirectory units,CaseEventRepository events,ClosureRepository closures) { this.closures=closures;this.repository=repository;this.transaction=transaction;this.units=units;this.events=events; }
     Created create(String owner,UUID key,FeedbackApi.Create request) {return createAs(owner,owner,"SELF",key,request,()->null);}
     Created createAs(String owner,String creator,String via,UUID key,FeedbackApi.Create request,java.util.function.Supplier<String> beneficiary) {
         String title=request.title().strip(),description=request.description().strip();
@@ -57,9 +58,10 @@ class FeedbackService {
         var records=repository.findByOwnerOrderByCreatedAtDescIdDesc(owner,PageRequest.of(page,size));
         return new FeedbackApi.Listing(records.getContent().stream().map(this::item).toList(),page,size,records.getTotalElements(),records.hasNext());
     }
-    FeedbackApi.Item item(Feedback f) {return new FeedbackApi.Item(f.publicId,number(f),f.kind,f.title,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),f.createdVia,f.beneficiaryLabel);}
+    FeedbackApi.Item item(Feedback f) {return new FeedbackApi.Item(f.publicId,number(f),f.kind,f.title,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),f.createdVia,f.beneficiaryLabel,closures.findFirstByFeedbackIdOrderByCreatedAtDesc(f.publicId).map(c->c.state).orElse(null));}
     FeedbackApi.Detail detail(Feedback f) {return detail(f,false);}
-    FeedbackApi.Detail detail(Feedback f,boolean center) {return new FeedbackApi.Detail(f.publicId,number(f),f.kind,f.title,f.description,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),events.findByFeedbackIdOrderByCaseVersionAsc(f.publicId).stream().filter(event->center||!"CENTER".equals(event.audience)).map(event->new FeedbackApi.Action(event.operation,center||!"UNIT".equals(event.audience)?event.message:null,event.unitName,event.unitKind,event.createdAt,event.caseVersion,event.audience)).toList(),f.createdVia,f.beneficiaryLabel);}
+    FeedbackApi.Detail detail(Feedback f,boolean center) {return new FeedbackApi.Detail(f.publicId,number(f),f.kind,f.title,f.description,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),events.findByFeedbackIdOrderByCaseVersionAsc(f.publicId).stream().filter(event->center||!"CENTER".equals(event.audience)).map(event->new FeedbackApi.Action(event.operation,center||!"UNIT".equals(event.audience)?event.message:null,event.unitName,event.unitKind,event.createdAt,event.caseVersion,event.audience)).toList(),f.createdVia,f.beneficiaryLabel,closure(f));}
+    private FeedbackApi.Closure closure(Feedback f){return closures.findFirstByFeedbackIdOrderByCreatedAtDesc(f.publicId).map(c->new FeedbackApi.Closure(c.id,c.state,c.createdAt,c.respondedAt,c.ratingStatus,c.score,c.comment)).orElse(null);}
     private FeedbackApi.Destination assignment(Feedback f){return f.currentUnitId==null?null:new FeedbackApi.Destination("UNIT",f.currentUnitId,f.currentUnitId,f.currentUnitName,f.currentUnitKind);}
     private String number(Feedback f) {return String.format(Locale.ROOT,"NV-%08d",f.id);}
     private static String hash(String value) {
