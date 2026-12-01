@@ -7,7 +7,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 interface FeedbackRepository extends JpaRepository<Feedback, Long> {
+    Optional<Feedback> findByPublicId(UUID publicId);
+    Page<Feedback> findByStatus(String status,Pageable page);
     Optional<Feedback> findByPublicIdAndOwner(UUID publicId, String owner);
-    Optional<Feedback> findByOwnerAndRequestKey(String owner, UUID requestKey);
+    Optional<Feedback> findByCreatedByAndRequestKey(String createdBy, UUID requestKey);
     Page<Feedback> findByOwnerOrderByCreatedAtDescIdDesc(String owner, Pageable page);
 }

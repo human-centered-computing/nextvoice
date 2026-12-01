@@ -41,3 +41,8 @@ nextvoice:
     token-url: ${NEXTORG_TOKEN_URL:}
     client-id: ${NEXTORG_CLIENT_ID:nextvoice-org-reader}
     client-secret: ${NEXTORG_CLIENT_SECRET:}
+  identity:
+    admin-url: ${NEXTVOICE_IDENTITY_URL:}
+    token-url: ${NEXTVOICE_IDENTITY_TOKEN_URL:}
+    client-id: ${NEXTVOICE_IDENTITY_CLIENT_ID:nextvoice-identity-reader}
+    client-secret: ${NEXTVOICE_IDENTITY_CLIENT_SECRET:}

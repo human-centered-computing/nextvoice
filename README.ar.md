@@ -87,3 +87,7 @@ docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --
 التقدير والشكر نوعان مستقلان. يمكن اختيار وحدة أو برنامج؛ بدون اختيار تستخدم الوجهة المركزية. تُحفظ معلومات الهدف للمتابعة.
 
 تستخدم القائمة هوية خدمة بصلاحية `nextorg.routing.read` فقط، دون تمرير رمز المستخدم. تبقى الإرسالات المركزية ممكنة عند تعطل القائمة. الإعدادات في NextConfig. 18 backend tests and 47 shared UI tests pass. الردود والمهام والمشاريع مراحل لاحقة.
+
+## NextVoiceCenter
+
+NextVoiceCenter uses exact scoped view/create/assign/respond/resolve permissions. Registered-user creation records server-set NEXTVOICE_CENTER provenance, separates verified creator and owner, and preserves private audit identity. User-visible history includes replies, assignment and resolution. V3/V4 are forward-only; private backup required. NextTask/project integration remains later work.

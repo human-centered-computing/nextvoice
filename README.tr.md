@@ -89,3 +89,9 @@ Takdir ve teşekkür ayrı türlerdir. Giriş yapan kullanıcı aktif birim/prog
 Birim sorgusu yalnız `nextorg.routing.read` ve kurum kapsamı olan servis kimliğiyle yapılır; kullanıcı belirteci başka servise iletilmez. Servis kimliğine kimlik yönetimi ya da birim değiştirme yetkisi verilmez. Seçilen hedef sorgulanamıyorsa merkeze sessiz yönlendirme yapılmaz; merkezi gönderim birim servisi arızasında da çalışır.
 
 Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 18 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.
+
+## NextVoiceCenter
+
+`/nextvoicecenter`, NextVoice içindeki yetkili merkez ekranıdır. Görüntüleme, başkası adına kayıt, birime atama, yanıt ve çözme için ayrı `nextvoice.center.*` izinleri ve kurum kapsamı gerekir. Kayıtlı NextID kullanıcısı doğrulanır; sistem otomatik `NEXTVOICE_CENTER` kaynağını ve gerçek yetkiliyi kaydeder. Kaydı kişi kendi takibinde görür; gönderen merkez işaretini değiştiremez. Aktör kimliği denetim için içeride tutulur.
+
+İlk hedef ve atama geçmişi korunur. Sürüm ve işlem anahtarı eşzamanlı kaybı/tekrarı engeller. Çözülen kayıt yeniden açılmadan değiştirilemez; yeniden açma sonraki aşamadır. V3/V4 öncesinde özel yedek alınır. NextTask ve proje entegrasyonları bu kayıt yönlendirmesinden ayrıdır.

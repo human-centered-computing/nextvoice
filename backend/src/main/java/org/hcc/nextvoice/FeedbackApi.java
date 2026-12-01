@@ -20,9 +20,10 @@ class FeedbackApi {
                   @NotNull @Pattern(regexp="en|tr|de|ar") String language,
                   @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId) { }
     record Destination(String type,String id,String unitId,String unitName,String unitKind) { }
-    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination) { }
+    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,String createdVia,String beneficiaryLabel) { }
     record Detail(UUID id, String trackingNumber, String kind, String title, String description,
-                  String status, String language, Instant createdAt, Destination destination) { }
+                  String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,List<Action> events,String createdVia,String beneficiaryLabel) { }
+    record Action(String operation,String message,String unitName,String unitKind,Instant createdAt,long caseVersion){}
     record Listing(List<Item> items, int page, int pageSize, long total, boolean hasNext) { }
     private final FeedbackService service;
     FeedbackApi(FeedbackService service) { this.service=service; }

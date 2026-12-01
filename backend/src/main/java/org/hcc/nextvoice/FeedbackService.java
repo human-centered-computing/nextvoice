@@ -20,27 +20,33 @@ class FeedbackService {
     private final FeedbackRepository repository;
     private final TransactionTemplate transaction;
     private final UnitDirectory units;
-    FeedbackService(FeedbackRepository repository,TransactionTemplate transaction,UnitDirectory units) { this.repository=repository;this.transaction=transaction;this.units=units; }
-    Created create(String owner,UUID key,FeedbackApi.Create request) {
+    private final CaseEventRepository events;
+    FeedbackService(FeedbackRepository repository,TransactionTemplate transaction,UnitDirectory units,CaseEventRepository events) { this.repository=repository;this.transaction=transaction;this.units=units;this.events=events; }
+    Created create(String owner,UUID key,FeedbackApi.Create request) {return createAs(owner,owner,"SELF",key,request,()->null);}
+    Created createAs(String owner,String creator,String via,UUID key,FeedbackApi.Create request,java.util.function.Supplier<String> beneficiary) {
         String title=request.title().strip(),description=request.description().strip();
         if(title.isBlank()||description.length()<10)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"invalid_feedback");
-        String hash=hash(request.kind()+"\u0000"+title+"\u0000"+description+"\u0000"+request.language()+"\u0000"+(request.unitId()==null ? "" : request.unitId()));
-        var existing=repository.findByOwnerAndRequestKey(owner,key);
-        if(existing.isPresent())return replay(existing.get(),hash);
+        String base=request.kind()+"\u0000"+title+"\u0000"+description+"\u0000"+request.language();
+        String hash=hash(base+"\u0000"+(request.unitId()==null ? "" : request.unitId()));
+        String legacyHash="SELF".equals(via)&&request.unitId()==null?hash(base):null;
+        if(!"SELF".equals(via))hash=hash(via+"\u0000"+creator+"\u0000"+owner+"\u0000"+hash);
+        var existing=repository.findByCreatedByAndRequestKey(creator,key);
+        if(existing.isPresent())return replay(existing.get(),hash,legacyHash);
+        String beneficiaryName=beneficiary.get();
         var destination=units.destination(request.unitId());
-        Feedback feedback=new Feedback();feedback.publicId=UUID.randomUUID();feedback.owner=owner;feedback.requestKey=key;
+        Feedback feedback=new Feedback();feedback.publicId=UUID.randomUUID();feedback.owner=owner;feedback.requestKey=key;feedback.createdBy=creator;feedback.createdVia=via;feedback.beneficiaryLabel=beneficiaryName;
         feedback.kind=request.kind().name();feedback.title=title;feedback.description=description;feedback.language=request.language();
-        feedback.status="RECEIVED";feedback.createdAt=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);feedback.payloadHash=hash;
+        feedback.status="RECEIVED";feedback.createdAt=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);feedback.payloadHash=hash;feedback.caseUpdatedAt=feedback.createdAt;
         feedback.unitId=destination.unitId();feedback.unitName=destination.unitName();feedback.unitKind=destination.unitKind();feedback.destinationType=destination.type();feedback.destinationId=destination.id();
         try { return new Created(transaction.execute(status -> repository.saveAndFlush(feedback)),true); }
         catch(DataIntegrityViolationException error) {
-            var duplicate=repository.findByOwnerAndRequestKey(owner,key);
-            if(duplicate.isPresent())return replay(duplicate.get(),hash);
+            var duplicate=repository.findByCreatedByAndRequestKey(creator,key);
+            if(duplicate.isPresent())return replay(duplicate.get(),hash,legacyHash);
             throw error;
         }
     }
-    private Created replay(Feedback feedback,String hash) {
-        if(!feedback.payloadHash.equals(hash))throw new ResponseStatusException(HttpStatus.CONFLICT,"idempotency_conflict");
+    private Created replay(Feedback feedback,String hash,String legacyHash) {
+        if(!feedback.payloadHash.equals(hash)&&!(legacyHash!=null&&"SELF".equals(feedback.createdVia)&&legacyHash.equals(feedback.payloadHash)))throw new ResponseStatusException(HttpStatus.CONFLICT,"idempotency_conflict");
         return new Created(feedback,false);
     }
     Feedback find(String owner,UUID id) {
@@ -51,8 +57,9 @@ class FeedbackService {
         var records=repository.findByOwnerOrderByCreatedAtDescIdDesc(owner,PageRequest.of(page,size));
         return new FeedbackApi.Listing(records.getContent().stream().map(this::item).toList(),page,size,records.getTotalElements(),records.hasNext());
     }
-    FeedbackApi.Item item(Feedback f) {return new FeedbackApi.Item(f.publicId,number(f),f.kind,f.title,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind));}
-    FeedbackApi.Detail detail(Feedback f) {return new FeedbackApi.Detail(f.publicId,number(f),f.kind,f.title,f.description,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind));}
+    FeedbackApi.Item item(Feedback f) {return new FeedbackApi.Item(f.publicId,number(f),f.kind,f.title,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),f.createdVia,f.beneficiaryLabel);}
+    FeedbackApi.Detail detail(Feedback f) {return new FeedbackApi.Detail(f.publicId,number(f),f.kind,f.title,f.description,f.status,f.language,f.createdAt,new FeedbackApi.Destination(f.destinationType,f.destinationId,f.unitId,f.unitName,f.unitKind),f.caseVersion,assignment(f),events.findByFeedbackIdOrderByCaseVersionAsc(f.publicId).stream().map(event->new FeedbackApi.Action(event.operation,event.message,event.unitName,event.unitKind,event.createdAt,event.caseVersion)).toList(),f.createdVia,f.beneficiaryLabel);}
+    private FeedbackApi.Destination assignment(Feedback f){return f.currentUnitId==null?null:new FeedbackApi.Destination("UNIT",f.currentUnitId,f.currentUnitId,f.currentUnitName,f.currentUnitKind);}
     private String number(Feedback f) {return String.format(Locale.ROOT,"NV-%08d",f.id);}
     private static String hash(String value) {
         try {return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}
