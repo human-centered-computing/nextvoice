@@ -16,5 +16,8 @@ class ClosureRequest {
  @Column(name="rating_status",length=24) String ratingStatus;
  Integer score;
  @Column(length=5000) String comment;
+ @Column(name="assessment_status",length=24) String assessmentStatus;
+ @Column(name="assessment_revision",nullable=false) long assessmentRevision;
+ @Column(name="assessment_updated_at") Instant assessmentUpdatedAt;
  protected ClosureRequest(){}
 }

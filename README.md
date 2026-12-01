@@ -68,7 +68,7 @@ AI may help with language access, transcription, categorization, suggestion clus
 
 Java 21 / Spring Boot 3.5.16 API, PostgreSQL 16 and versioned database migration. NextID JWT signatures, issuer, expiry, subject and `nextvoice-api` audience are checked. Any authenticated participant may submit; all list/detail queries are owner-scoped. Anonymous requests are rejected and another participant's ID returns 404. Retried requests share an owner-scoped idempotency key; conflicting reuse is rejected. Input limits, pagination and no-store responses are applied; bodies and tokens are not logged.
 
-The shared NextLife UI supplies a form, actual tracking number, personal list and detail in EN/TR/DE/AR with Arabic RTL. German long-form legacy landing content uses English fallback. Only RECEIVED is implemented; no response, assignment, project, attachment or AI integration is claimed. Real data remains outside Git/images. Local tests are author verification, not independent acceptance or proof of production security.
+The shared NextLife UI supplies a form, actual tracking number, personal list and detail in EN/TR/DE/AR with Arabic RTL. German long-form legacy landing content uses English fallback. This paragraph describes the original submission pilot; subsequent implemented stages are documented below. Attachments and autonomous AI are not implemented. Real data remains outside Git/images. Local tests are author verification, not independent acceptance or proof of production security.
 
 ```bash
 # Product tests / artifact
@@ -94,7 +94,7 @@ Automated verification: 18 backend tests and the shared 47-test UI suite. The in
 
 ## NextVoiceCenter
 
-NextVoiceCenter at `/nextvoicecenter` is an operator workspace within this product, not a separate feedback database. Exact `nextvoice.center.view/create/assign/respond/resolve` permissions and institution scope govern the queue, registered-user on-behalf creation, unit dispatch, submitter-visible replies and explicit resolution. Revisions and per-action keys prevent lost updates/duplicate actions; resolved cases require a future reopening workflow before further changes. Original destinations and owner-only APIs remain intact.
+NextVoiceCenter at `/nextvoicecenter` is an operator workspace within this product, not a separate feedback database. Exact `nextvoice.center.view/create/assign/respond/resolve` permissions and institution scope govern the queue, registered-user on-behalf creation, unit dispatch, submitter-visible replies and explicit resolution. Revisions and per-action keys prevent lost updates/duplicate actions; resolved cases use the owner closure/review or renewed-review workflow before further changes. Original destinations and owner-only APIs remain intact.
 
 Center-created records have immutable server-set `createdVia=NEXTVOICE_CENTER`, the verified operator as creator and the validated NextID user as owner. A separate read-only realm-user workload returns bounded ID/username/display-name search, never credentials. Beneficiaries see the automatic center label and action history in their own tracking; actor subjects remain internal audit data. Self submission cannot forge center provenance. Creator-key idempotency preserves legacy self retries. V3/V4 are forward-only migrations; back up before upgrading. NextTask/project integrations and independently verified outcomes remain later work.
 
@@ -111,3 +111,11 @@ Run the existing NextVoice API/UI and NextLife portal Docker services; this work
 ### Owner closure and usefulness pilot
 
 Center resolve now proposes a solution and creates an owner closure request; it does not fabricate owner acceptance. Owners confirm or request review and may rate 1–10, decline or mark cannot-assess. Only verified registered human beneficiaries answer; Center cannot proxy the score. Rejection returns the case to review. Versioned requests and idempotent replies preserve history. Invitation/answer events are stored transactionally and delivered with a dedicated minimal client to NextResult; outages leave a durable pending outbox. V7 is forward-only; old resolved cases receive no invented consent or rating. NextProject source linking requires exact Center project permission and target permissions. See NextRoadmap NextVoice/LIFECYCLE-IMPLEMENTATION.md.
+
+### Completed owner workspace (2026-12-01)
+
+Own tracking supports title/description or exact tracking-number search, kind/state filters, last-activity ordering, owner-wide counts and direct record links. Pending closure invitations are highlighted. Open cases accept immutable owner follow-up notes; confirmed or legacy resolved cases can be reopened by their owner. Pending closure requests use the existing explicit confirm/review response instead. Original submissions and internal-message privacy remain intact.
+
+An answered usefulness assessment can be corrected, declined, marked unable-to-assess or withdrawn by its registered human owner. Each amendment uses optimistic revision and idempotency, preserves private history and does not change closure consent. Transactional revision events update NextResult; withdrawn scores are excluded from current aggregates. NextResult ignores older revisions and accepts legacy events. History retention is disclosed; withdrawal is not erasure of the audit trail.
+
+Forward migrations V8 (Voice) and V2 (Result) preserve legacy data and pending payloads. Deploy the updated NextResult receiver first, then Voice and the shared NextLife UI. Take private database backups and preserve volumes. Canonical workspace: `/nextvoice`; Center and representatives continue at `/nextvoicecenter` and `/nextvoiceresponse`. Institution Docker commands above remain valid. Run NextConfig `scripts/check-nextvoice-completion.py` for synthetic HTTPS verification. See NextRoadmap `NextVoice/COMPLETION.md` for executed evidence and limits.

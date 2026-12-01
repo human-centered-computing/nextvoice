@@ -17,5 +17,6 @@ class CaseEvent {
     @Column(name="unit_kind",length=24) String unitKind;
     @Column(name="case_version",nullable=false) long caseVersion;
     @Column(name="created_at",nullable=false) Instant createdAt;
+    @Column(nullable=false,length=24) String origin="CENTER";
     protected CaseEvent(){}
 }

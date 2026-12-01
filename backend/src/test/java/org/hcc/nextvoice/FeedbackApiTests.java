@@ -97,10 +97,11 @@ class FeedbackApiTests {
     @Autowired OrgReaderToken readerTokens;
     @Autowired IdentityReaderToken identityTokens;
     @Autowired ClosureRepository closures;
+    @Autowired AssessmentRevisionRepository assessmentRevisions;
     @Autowired ResultOutboxRepository resultOutbox;
     @Autowired UnitRepresentativeRepository representatives;
     @Autowired RepresentativeAuditRepository representativeAudit;
-    @BeforeEach void clean() {resultOutbox.deleteAll();closures.deleteAll();representativeAudit.deleteAll();representatives.deleteAll();caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
+    @BeforeEach void clean() {resultOutbox.deleteAll();assessmentRevisions.deleteAll();closures.deleteAll();representativeAudit.deleteAll();representatives.deleteAll();caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
     String token(String owner) {return token(owner,ISSUER,"nextvoice-api",Instant.now().plusSeconds(600));}
     String token(String owner,String issuer,String audience,Instant expires) {
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -356,4 +357,34 @@ class FeedbackApiTests {
         mvc.perform(get("/api/nextvoice/representative/feedback/"+id).header("Authorization","Bearer "+representative(BENEFICIARY,"synthetic.example"))).andExpect(status().isOk()).andExpect(jsonPath("$.closure.state").value("CONFIRMED")).andExpect(jsonPath("$.closure.score").isEmpty()).andExpect(jsonPath("$.closure.comment").isEmpty());
     }
 
+
+    String ownerAction(String id,String owner,String operation,long version,UUID key,int expected)throws Exception{return mvc.perform(post("/api/nextvoice/feedback/"+id+"/"+operation).header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version",version,"message","Additional information from the record owner.")))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
+    @Test void ownerFollowupIsImmutableScopedAndReplaySafe()throws Exception{
+        var record=newCase();String id=record.get("id").asText();UUID key=UUID.randomUUID();ownerAction(id,"participant-b","supplements",0,key,404);
+        var updated=json.readTree(ownerAction(id,"participant-a","supplements",0,key,200));assertEquals("OWNER",updated.at("/events/0/origin").asText());assertEquals(record.get("description"),updated.get("description"));
+        ownerAction(id,"participant-a","supplements",0,key,200);assertEquals(1,caseEvents.count());ownerAction(id,"participant-a","supplements",0,UUID.randomUUID(),409);ownerAction(id,"participant-a","reopen",1,UUID.randomUUID(),409);
+    }
+    @Test void ownerReopensConfirmedCaseButUsesClosureReplyWhilePending()throws Exception{
+        var record=closureCase();String id=record.get("id").asText();ownerAction(id,BENEFICIARY,"reopen",1,UUID.randomUUID(),409);
+        var confirmed=json.readTree(answer(record,BENEFICIARY,UUID.randomUUID(),Map.of("version",1,"decision","CONFIRM","ratingStatus","DECLINED"),200));
+        var reopened=json.readTree(ownerAction(id,BENEFICIARY,"reopen",confirmed.get("caseVersion").asLong(),UUID.randomUUID(),200));assertEquals("RECEIVED",reopened.get("status").asText());assertEquals("CONFIRMED",reopened.at("/closure/state").asText());
+        mvc.perform(get("/api/nextvoice/feedback/summary").header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(1)).andExpect(jsonPath("$.closed").value(0));
+    }
+    @Test void trackingFiltersCountsAndSearchNeverCrossOwners()throws Exception{
+        var own=newCase();create("participant-b",UUID.randomUUID(),body("Center test feedback"),201);
+        for(String query:List.of("Center test",own.get("trackingNumber").asText()))mvc.perform(get("/api/nextvoice/feedback").param("query",query).param("state","OPEN").header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(get("/api/nextvoice/feedback").param("query","%").header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/nextvoice/feedback").param("state","CLOSED").header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        var pending=closureCase();mvc.perform(get("/api/nextvoice/feedback").param("state","WAITING_CONFIRMATION").header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+    }
+    String amend(com.fasterxml.jackson.databind.JsonNode record,String owner,UUID key,Map<String,Object> body,int expected)throws Exception{return mvc.perform(put("/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()+"/assessment").header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
+    @Test void assessmentCorrectionsAndWithdrawalKeepPrivateRevisionHistory()throws Exception{
+        var record=closureCase();answer(record,BENEFICIARY,UUID.randomUUID(),Map.of("version",1,"decision","CONFIRM","ratingStatus","RESPONDED","score",8),200);
+        var correction=Map.<String,Object>of("revision",1,"ratingStatus","RESPONDED","score",9,"comment","A private corrected assessment.");UUID key=UUID.randomUUID();amend(record,"other-person",key,correction,404);
+        var corrected=json.readTree(amend(record,BENEFICIARY,key,correction,200));assertEquals(2,corrected.at("/closure/assessmentRevision").asInt());assertEquals(9,corrected.at("/closure/score").asInt());amend(record,BENEFICIARY,key,correction,200);amend(record,BENEFICIARY,UUID.randomUUID(),correction,409);
+        var withdrawn=json.readTree(amend(record,BENEFICIARY,UUID.randomUUID(),Map.of("revision",2,"ratingStatus","WITHDRAWN"),200));assertEquals("WITHDRAWN",withdrawn.at("/closure/ratingStatus").asText());assertTrue(withdrawn.at("/closure/score").isNull());assertEquals("CONFIRMED",withdrawn.at("/closure/state").asText());assertEquals(3,assessmentRevisions.count());assertEquals(4,resultOutbox.count());
+        String history="/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()+"/revisions";
+        mvc.perform(get(history).header("Authorization","Bearer "+token("other-person"))).andExpect(status().isNotFound());mvc.perform(get(history).header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(3));
+        assertTrue(resultOutbox.findAll().stream().noneMatch(e->e.payload.contains("private corrected")));
+    }
 }
