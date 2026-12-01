@@ -88,4 +88,4 @@ Takdir ve teşekkür ayrı türlerdir. Giriş yapan kullanıcı aktif birim/prog
 
 Birim sorgusu yalnız `nextorg.routing.read` ve kurum kapsamı olan servis kimliğiyle yapılır; kullanıcı belirteci başka servise iletilmez. Servis kimliğine kimlik yönetimi ya da birim değiştirme yetkisi verilmez. Seçilen hedef sorgulanamıyorsa merkeze sessiz yönlendirme yapılmaz; merkezi gönderim birim servisi arızasında da çalışır.
 
-Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 17 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.
+Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 18 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.

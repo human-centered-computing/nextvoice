@@ -90,4 +90,4 @@ Target lookup uses a dedicated client-credentials workload with `nextorg.routing
 
 Configuration: `NEXTORG_URL`, `NEXTVOICE_INSTITUTION_ID`, `NEXTVOICE_DEFAULT_POOL`, `NEXTORG_TOKEN_URL`, `NEXTORG_CLIENT_ID`, and private `NEXTORG_CLIENT_SECRET`. Generic central-only Compose can omit the directory settings; target lookup then reports unavailable. Harran settings and workload provisioning belong to NextConfig. V2 is forward-only; preserve applied V1 and take a private PostgreSQL backup before upgrading. Existing records default to central; retain stable pool IDs.
 
-Automated verification: 17 backend tests and the shared 47-test UI suite. The institution deployment/live acceptance state and pinned source evidence are recorded in NextRoadmap NV-P02. Response/task/project workflows and independent acceptance remain separate stages.
+Automated verification: 18 backend tests and the shared 47-test UI suite. The institution deployment/live acceptance state and pinned source evidence are recorded in NextRoadmap NV-P02. Response/task/project workflows and independent acceptance remain separate stages.

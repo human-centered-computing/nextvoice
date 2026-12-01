@@ -81,4 +81,4 @@ Anerkennung und Dank sind eigene Kategorien. Angemeldete Personen können eine a
 
 Die Zielabfrage verwendet eine Dienstidentität mit ausschließlich `nextorg.routing.read` und Institutionsbereich; Benutzertokens werden nicht weitergeleitet. Keine Identitätsverwaltung oder Organisationsänderung ist erlaubt. Ein nicht erreichbares gewähltes Ziel wird niemals stillschweigend zentral umgeleitet. Zentrale Einreichung bleibt ohne NextOrg möglich.
 
-Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. Vor der Vorwärtsmigration V2 eine private Datenbanksicherung erstellen; angewandtes V1 nicht ändern. 17 Backendtests und 47 gemeinsame Frontendtests bestanden. Aktueller Bereitstellungsnachweis: NextRoadmap NV-P02. Antwort-, Aufgaben- und Projektprozesse bleiben spätere Stufen.
+Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. Vor der Vorwärtsmigration V2 eine private Datenbanksicherung erstellen; angewandtes V1 nicht ändern. 18 Backendtests und 47 gemeinsame Frontendtests bestanden. Aktueller Bereitstellungsnachweis: NextRoadmap NV-P02. Antwort-, Aufgaben- und Projektprozesse bleiben spätere Stufen.
