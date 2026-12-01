@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController @RequestMapping("/api/nextvoice")
 class RepresentativeApi {
  record Add(@NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId,@NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}") String userId){}
- record State(@Min(0) long version,boolean active){}
+ record State(@Min(0) long version,@NotNull Boolean active){}
  private final RepresentativeService service;
  RepresentativeApi(RepresentativeService service){this.service=service;}
  @GetMapping("/center/representatives/people") ResponseEntity<?> people(@AuthenticationPrincipal Jwt jwt,@RequestParam String query){return ok(service.people(jwt,query));}
