@@ -30,7 +30,7 @@ class FeedbackService {
         var destination=units.destination(request.unitId());
         Feedback feedback=new Feedback();feedback.publicId=UUID.randomUUID();feedback.owner=owner;feedback.requestKey=key;
         feedback.kind=request.kind().name();feedback.title=title;feedback.description=description;feedback.language=request.language();
-        feedback.status="RECEIVED";feedback.createdAt=Instant.now();feedback.payloadHash=hash;
+        feedback.status="RECEIVED";feedback.createdAt=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);feedback.payloadHash=hash;
         feedback.unitId=destination.unitId();feedback.unitName=destination.unitName();feedback.unitKind=destination.unitKind();feedback.destinationType=destination.type();feedback.destinationId=destination.id();
         try { return new Created(transaction.execute(status -> repository.saveAndFlush(feedback)),true); }
         catch(DataIntegrityViolationException error) {
