@@ -21,4 +21,21 @@ class FeedbackMigrationTests {
             assertEquals("RECEIVED",rows.getString("status"));assertEquals("CENTRAL",rows.getString("destination_type"));assertEquals("central-feedback",rows.getString("destination_id"));assertNull(rows.getString("unit_id"));assertNull(rows.getString("unit_name"));assertFalse(rows.next());
         }
     }
+    @Test void audienceMigrationPreservesHistoricalSubmitterMessages() throws Exception {
+        String url="jdbc:h2:mem:audience_"+UUID.randomUUID()+";MODE=PostgreSQL;DB_CLOSE_DELAY=-1";
+        Flyway.configure().dataSource(url,"sa","").locations("classpath:db/migration").target("1").load().migrate();
+        UUID id=UUID.randomUUID();
+        try(var connection=DriverManager.getConnection(url,"sa","");var insert=connection.prepareStatement("insert into voice_feedback(public_id,owner_subject,request_key,payload_hash,kind,title,description,content_language,status,created_at) values(?,'synthetic-owner',?,?,'PROBLEM','Legacy case','Legacy case description','en','RECEIVED',CURRENT_TIMESTAMP)")) {
+            insert.setObject(1,id);insert.setObject(2,UUID.randomUUID());insert.setString(3,"a".repeat(64));insert.executeUpdate();
+        }
+        Flyway.configure().dataSource(url,"sa","").locations("classpath:db/migration").target("4").load().migrate();
+        try(var connection=DriverManager.getConnection(url,"sa","");var insert=connection.prepareStatement("insert into voice_case_events(id,feedback_id,request_key,payload_hash,operation,message,actor_subject,case_version,created_at) values(?,?,?,?, 'RESPONDED','Existing public response','synthetic-operator',1,CURRENT_TIMESTAMP)")) {
+            insert.setObject(1,UUID.randomUUID());insert.setObject(2,id);insert.setObject(3,UUID.randomUUID());insert.setString(4,"b".repeat(64));insert.executeUpdate();
+        }
+        Flyway.configure().dataSource(url,"sa","").locations("classpath:db/migration").load().migrate();
+        try(var connection=DriverManager.getConnection(url,"sa","");var query=connection.createStatement();var rows=query.executeQuery("select message,audience from voice_case_events")) {
+            assertTrue(rows.next());assertEquals("Existing public response",rows.getString("message"));assertEquals("SUBMITTER",rows.getString("audience"));assertFalse(rows.next());
+        }
+    }
+
 }

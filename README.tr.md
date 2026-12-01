@@ -95,3 +95,7 @@ Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V
 `/nextvoicecenter`, NextVoice içindeki yetkili merkez ekranıdır. Görüntüleme, başkası adına kayıt, birime atama, yanıt ve çözme için ayrı `nextvoice.center.*` izinleri ve kurum kapsamı gerekir. Kayıtlı NextID kullanıcısı doğrulanır; sistem otomatik `NEXTVOICE_CENTER` kaynağını ve gerçek yetkiliyi kaydeder. Kaydı kişi kendi takibinde görür; gönderen merkez işaretini değiştiremez. Aktör kimliği denetim için içeride tutulur.
 
 İlk hedef ve atama geçmişi korunur. Sürüm ve işlem anahtarı eşzamanlı kaybı/tekrarı engeller. Çözülen kayıt yeniden açılmadan değiştirilemez; yeniden açma sonraki aşamadır. V3/V4 öncesinde özel yedek alınır. NextTask ve proje entegrasyonları bu kayıt yönlendirmesinden ayrıdır.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.

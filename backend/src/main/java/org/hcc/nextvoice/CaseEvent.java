@@ -10,6 +10,7 @@ class CaseEvent {
     @Column(name="payload_hash",nullable=false,length=64) String payloadHash;
     @Column(nullable=false,length=24) String operation;
     @Column(nullable=false,length=10000) String message;
+    @Column(nullable=false,length=24) String audience;
     @Column(name="actor_subject",nullable=false,length=200) String actor;
     @Column(name="unit_id",length=100) String unitId;
     @Column(name="unit_name",length=200) String unitName;

@@ -242,6 +242,8 @@ class FeedbackApiTests {
         String id=newCase().get("id").asText();
         var assigned=json.readTree(action(operator(),id,"assign",UUID.randomUUID(),Map.of("version",0,"unitId","program-a","message","The program is responsible for investigating this issue."),200));
         assertEquals("ASSIGNED",assigned.get("status").asText());assertEquals("CENTRAL",assigned.at("/destination/type").asText());assertEquals("PROGRAM",assigned.at("/assignment/unitKind").asText());
+        assertEquals("UNIT",assigned.at("/events/0/audience").asText());assertTrue(assigned.at("/events/0/message").asText().contains("investigating"));
+        mvc.perform(get("/api/nextvoice/feedback/"+id).header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.events[0].audience").value("UNIT")).andExpect(jsonPath("$.events[0].message").isEmpty()).andExpect(jsonPath("$.events[0].unitName").isNotEmpty());
         var response=json.readTree(action(operator(),id,"respond",UUID.randomUUID(),Map.of("version",1,"message","The program has received the case and is investigating."),200));assertEquals("ASSIGNED",response.get("status").asText());assertEquals(2,response.get("caseVersion").asInt());
         UUID key=UUID.randomUUID();Map<String,Object> finish=Map.of("version",2,"message","The program completed the remedy and verified the outcome.");
         var resolved=json.readTree(action(operator(),id,"resolve",key,finish,200));assertEquals(3,resolved.get("events").size());assertEquals(3,resolved.get("caseVersion").asInt());assertEquals("RESOLVED",resolved.get("status").asText());

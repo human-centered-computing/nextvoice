@@ -23,7 +23,7 @@ class FeedbackApi {
     record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,String createdVia,String beneficiaryLabel) { }
     record Detail(UUID id, String trackingNumber, String kind, String title, String description,
                   String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,List<Action> events,String createdVia,String beneficiaryLabel) { }
-    record Action(String operation,String message,String unitName,String unitKind,Instant createdAt,long caseVersion){}
+    record Action(String operation,String message,String unitName,String unitKind,Instant createdAt,long caseVersion,String audience){}
     record Listing(List<Item> items, int page, int pageSize, long total, boolean hasNext) { }
     private final FeedbackService service;
     FeedbackApi(FeedbackService service) { this.service=service; }

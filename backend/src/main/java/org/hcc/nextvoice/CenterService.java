@@ -28,7 +28,7 @@ class CenterService {
     }
     java.util.List<IdentityDirectory.Person> people(Jwt identity,String query){authorization.require(identity,"create");return identities.search(query);}
     record NewCase(FeedbackApi.Detail detail,boolean created){}
-    NewCase createFor(Jwt identity,String beneficiary,UUID key,FeedbackApi.Create request){authorization.require(identity,"create");var result=views.createAs(beneficiary,identity.getSubject(),"NEXTVOICE_CENTER",key,request,()->identities.user(beneficiary).displayName());return new NewCase(views.detail(result.feedback()),result.created());}
+    NewCase createFor(Jwt identity,String beneficiary,UUID key,FeedbackApi.Create request){authorization.require(identity,"create");var result=views.createAs(beneficiary,identity.getSubject(),"NEXTVOICE_CENTER",key,request,()->identities.user(beneficiary).displayName());return new NewCase(views.detail(result.feedback(),true),result.created());}
     FeedbackApi.Listing list(Jwt identity,String status,int page,int size){
         authorization.require(identity,"view");if(page<0||page>100000||size<1||size>50)bad();
         if(status!=null&&status.isBlank())status=null;
@@ -37,7 +37,7 @@ class CenterService {
         var rows=status==null?feedback.findAll(paging):feedback.findByStatus(status,paging);
         return new FeedbackApi.Listing(rows.getContent().stream().map(views::item).toList(),page,size,rows.getTotalElements(),rows.hasNext());
     }
-    FeedbackApi.Detail detail(Jwt identity,UUID id){authorization.require(identity,"view");return views.detail(find(id));}
+    FeedbackApi.Detail detail(Jwt identity,UUID id){authorization.require(identity,"view");return views.detail(find(id),true);}
     FeedbackApi.Detail act(Jwt identity,UUID id,UUID key,String operation,long version,String unitId,String message){
         String permission=switch(operation){case "ASSIGNED"->"assign";case "RESPONDED"->"respond";case "RESOLVED"->"resolve";default->throw new ResponseStatusException(HttpStatus.BAD_REQUEST);};
         authorization.require(identity,permission);if(version<0||message==null||message.strip().length()<10||message.length()>10000)bad();
@@ -53,15 +53,15 @@ class CenterService {
                 if(selected!=null){value.currentUnitId=selected.unitId();value.currentUnitName=selected.unitName();value.currentUnitKind=selected.unitKind();value.status="ASSIGNED";}
                 if(operation.equals("RESOLVED")){value.status="RESOLVED";value.resolvedAt=now;}
                 feedback.saveAndFlush(value);
-                CaseEvent event=new CaseEvent();event.id=UUID.randomUUID();event.feedbackId=id;event.requestKey=key;event.payloadHash=hash;event.operation=operation;event.message=text;event.actor=identity.getSubject();
+                CaseEvent event=new CaseEvent();event.id=UUID.randomUUID();event.feedbackId=id;event.requestKey=key;event.payloadHash=hash;event.operation=operation;event.message=text;event.audience=operation.equals("ASSIGNED")?"UNIT":"SUBMITTER";event.actor=identity.getSubject();
                 event.unitId=value.currentUnitId;event.unitName=value.currentUnitName;event.unitKind=value.currentUnitKind;event.caseVersion=value.caseVersion;event.createdAt=now;events.saveAndFlush(event);
             });
         }catch(DataIntegrityViolationException|ObjectOptimisticLockingFailureException error){
             var duplicate=events.findByFeedbackIdAndRequestKey(id,key);if(duplicate.isPresent())return replay(id,hash,duplicate.get());conflict();
         }
-        return views.detail(find(id));
+        return views.detail(find(id),true);
     }
-    private FeedbackApi.Detail replay(UUID id,String hash,CaseEvent event){if(!hash.equals(event.payloadHash))conflict();return views.detail(find(id));}
+    private FeedbackApi.Detail replay(UUID id,String hash,CaseEvent event){if(!hash.equals(event.payloadHash))conflict();return views.detail(find(id),true);}
     private Feedback find(UUID id){return feedback.findByPublicId(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"feedback_not_found"));}
     private static void bad(){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"invalid_center_request");}
     private static void conflict(){throw new ResponseStatusException(HttpStatus.CONFLICT,"case_changed_resolved_or_request_conflict");}

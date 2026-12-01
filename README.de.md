@@ -88,3 +88,7 @@ Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. V
 `/nextvoicecenter` ist ein geschützter Arbeitsbereich dieses Produkts. Exakte `nextvoice.center.view/create/assign/respond/resolve`-Rechte und Institutionsbereich steuern Warteschlange, Erstellung für registrierte NextID-Benutzer, Zuweisung, sichtbare Antworten und Lösung. Der Server setzt `NEXTVOICE_CENTER` unveränderlich, trennt Ersteller und Inhaber und bewahrt Originalziel/Verlauf. Ein eigener schreibgeschützter Identitätsleser liefert nur begrenzte ID/Benutzername/Anzeigename-Daten.
 
 Revisionen und Aktionsschlüssel verhindern Überschreiben/Duplikate. Gelöste Fälle können ohne künftigen Wiedereröffnungsprozess nicht geändert werden. Vor V3/V4 private Sicherung erstellen. NextTask-/Projektintegration und unabhängige Wirkungsnachweise bleiben spätere Arbeit.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.
