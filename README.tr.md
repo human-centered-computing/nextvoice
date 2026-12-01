@@ -81,3 +81,27 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## NV-P02 — olumlu geri bildirim ve kurum hedefleri
+
+Takdir ve teşekkür ayrı türlerdir. Giriş yapan kullanıcı aktif birim/program seçebilir; seçim yapılmazsa kurumun merkezi havuzu kullanılır. Kaydedilen hedef bilgisi onay ve kişisel takip ekranında korunur. Bu veri nitel geri bildirimdir; memnuniyet puanı değildir.
+
+Birim sorgusu yalnız `nextorg.routing.read` ve kurum kapsamı olan servis kimliğiyle yapılır; kullanıcı belirteci başka servise iletilmez. Servis kimliğine kimlik yönetimi ya da birim değiştirme yetkisi verilmez. Seçilen hedef sorgulanamıyorsa merkeze sessiz yönlendirme yapılmaz; merkezi gönderim birim servisi arızasında da çalışır.
+
+Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 18 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.
+
+## NextVoiceCenter
+
+`/nextvoicecenter`, NextVoice içindeki yetkili merkez ekranıdır. Görüntüleme, başkası adına kayıt, birime atama, yanıt ve çözme için ayrı `nextvoice.center.*` izinleri ve kurum kapsamı gerekir. Kayıtlı NextID kullanıcısı doğrulanır; sistem otomatik `NEXTVOICE_CENTER` kaynağını ve gerçek yetkiliyi kaydeder. Kaydı kişi kendi takibinde görür; gönderen merkez işaretini değiştiremez. Aktör kimliği denetim için içeride tutulur.
+
+İlk hedef ve atama geçmişi korunur. Sürüm ve işlem anahtarı eşzamanlı kaybı/tekrarı engeller. Çözülen kayıt yeniden açılmadan değiştirilemez; yeniden açma sonraki aşamadır. V3/V4 öncesinde özel yedek alınır. NextTask ve proje entegrasyonları bu kayıt yönlendirmesinden ayrıdır.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.
+
+### NextVoiceResponse / unit representatives
+
+`/nextvoiceresponse` is a representative workspace of the NextVoice domain. Center manages registered NextID users under the exact `nextvoice.center.representatives` permission, plus Center view/institution scope. Active unit membership is a scoped resource authorization: it grants only that unit's currently assigned cases and support notes to Center, never institution-wide Center or identity-administrator access. Deactivation and reassignment are checked on each request. Support notes are CENTER-addressed and omitted from owner APIs. Other units' internal notes are not shown. Center retains user replies, assignment and final closure. V6 preserves membership state/version/audit and earlier case history. No email delivery is implied.
+
+Run the existing NextVoice API/UI and NextLife portal Docker services; this workspace does not require a separate database or identity service. Reproducible local acceptance is provided by NextConfig `scripts/check-nextvoice-response.py`.

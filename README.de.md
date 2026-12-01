@@ -74,3 +74,27 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 # Prepared direct Docker command
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
+
+## NV-P02 — positives Feedback und Institutionsziele
+
+Anerkennung und Dank sind eigene Kategorien. Angemeldete Personen können eine aktive Einheit oder ein Programm wählen; ohne Auswahl gilt der zentrale Institutionspool. Gespeicherte Zielinformationen bleiben in Bestätigung und eigener Nachverfolgung erhalten. Dies ist qualitatives Feedback, kein Zufriedenheitswert.
+
+Die Zielabfrage verwendet eine Dienstidentität mit ausschließlich `nextorg.routing.read` und Institutionsbereich; Benutzertokens werden nicht weitergeleitet. Keine Identitätsverwaltung oder Organisationsänderung ist erlaubt. Ein nicht erreichbares gewähltes Ziel wird niemals stillschweigend zentral umgeleitet. Zentrale Einreichung bleibt ohne NextOrg möglich.
+
+Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. Vor der Vorwärtsmigration V2 eine private Datenbanksicherung erstellen; angewandtes V1 nicht ändern. 18 Backendtests und 47 gemeinsame Frontendtests bestanden. Aktueller Bereitstellungsnachweis: NextRoadmap NV-P02. Antwort-, Aufgaben- und Projektprozesse bleiben spätere Stufen.
+
+## NextVoiceCenter
+
+`/nextvoicecenter` ist ein geschützter Arbeitsbereich dieses Produkts. Exakte `nextvoice.center.view/create/assign/respond/resolve`-Rechte und Institutionsbereich steuern Warteschlange, Erstellung für registrierte NextID-Benutzer, Zuweisung, sichtbare Antworten und Lösung. Der Server setzt `NEXTVOICE_CENTER` unveränderlich, trennt Ersteller und Inhaber und bewahrt Originalziel/Verlauf. Ein eigener schreibgeschützter Identitätsleser liefert nur begrenzte ID/Benutzername/Anzeigename-Daten.
+
+Revisionen und Aktionsschlüssel verhindern Überschreiben/Duplikate. Gelöste Fälle können ohne künftigen Wiedereröffnungsprozess nicht geändert werden. Vor V3/V4 private Sicherung erstellen. NextTask-/Projektintegration und unabhängige Wirkungsnachweise bleiben spätere Arbeit.
+
+### Center message recipients (2026-12-01)
+
+The responsible selector prefers the current assignment, then the original submitted unit/program. Center may change it to an active NextOrg target. Direct response/resolution uses the user-visible message; forwarding uses a separate UNIT-addressed message. Owner history exposes routing status and target but redacts the unit-only body. Existing historical messages remain submitter-visible through migration V5. Unit messages are stored with the case/recipient snapshot; this does not send email or grant unit staff access.
+
+### NextVoiceResponse / unit representatives
+
+`/nextvoiceresponse` is a representative workspace of the NextVoice domain. Center manages registered NextID users under the exact `nextvoice.center.representatives` permission, plus Center view/institution scope. Active unit membership is a scoped resource authorization: it grants only that unit's currently assigned cases and support notes to Center, never institution-wide Center or identity-administrator access. Deactivation and reassignment are checked on each request. Support notes are CENTER-addressed and omitted from owner APIs. Other units' internal notes are not shown. Center retains user replies, assignment and final closure. V6 preserves membership state/version/audit and earlier case history. No email delivery is implied.
+
+Run the existing NextVoice API/UI and NextLife portal Docker services; this workspace does not require a separate database or identity service. Reproducible local acceptance is provided by NextConfig `scripts/check-nextvoice-response.py`.

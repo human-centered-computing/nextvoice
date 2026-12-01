@@ -10,3 +10,8 @@ spring:
         jwt:
           issuer-uri: https://identity.example.invalid/realms/test
           jwk-set-uri: https://unreachable.example.invalid/keys
+
+nextvoice:
+  nextorg:
+    url: http://127.0.0.1:1
+    institution-id: synthetic.example

@@ -32,3 +32,23 @@ management:
 nextvoice:
   security:
     audience: nextvoice-api
+
+  routing:
+    default-pool: ${NEXTVOICE_DEFAULT_POOL:central-feedback}
+  nextorg:
+    url: ${NEXTORG_URL:}
+    institution-id: ${NEXTVOICE_INSTITUTION_ID:}
+    token-url: ${NEXTORG_TOKEN_URL:}
+    client-id: ${NEXTORG_CLIENT_ID:nextvoice-org-reader}
+    client-secret: ${NEXTORG_CLIENT_SECRET:}
+  identity:
+    admin-url: ${NEXTVOICE_IDENTITY_URL:}
+    token-url: ${NEXTVOICE_IDENTITY_TOKEN_URL:}
+    client-id: ${NEXTVOICE_IDENTITY_CLIENT_ID:nextvoice-identity-reader}
+    client-secret: ${NEXTVOICE_IDENTITY_CLIENT_SECRET:}
+
+  result:
+    url: ${NEXTRESULT_URL:}
+    token-url: ${NEXTRESULT_TOKEN_URL:}
+    client-id: ${NEXTRESULT_CLIENT_ID:nextvoice-result-writer}
+    client-secret: ${NEXTRESULT_CLIENT_SECRET:}
