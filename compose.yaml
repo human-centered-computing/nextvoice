@@ -19,6 +19,12 @@ services:
       db:
         condition: service_healthy
     environment:
+      NEXTORG_URL: ${NEXTORG_URL:-}
+      NEXTVOICE_INSTITUTION_ID: ${NEXTVOICE_INSTITUTION_ID:-}
+      NEXTVOICE_DEFAULT_POOL: ${NEXTVOICE_DEFAULT_POOL:-central-feedback}
+      NEXTORG_TOKEN_URL: ${NEXTORG_TOKEN_URL:-}
+      NEXTORG_CLIENT_ID: ${NEXTORG_CLIENT_ID:-nextvoice-org-reader}
+      NEXTORG_CLIENT_SECRET: ${NEXTORG_CLIENT_SECRET:-}
       NEXTVOICE_DATABASE_URL: jdbc:postgresql://db:5432/nextvoice
       NEXTVOICE_DB_USER: nextvoice
       NEXTVOICE_DB_PASSWORD: ${NEXTVOICE_DB_PASSWORD:?Provide a private runtime password}

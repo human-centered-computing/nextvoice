@@ -21,13 +21,13 @@ class FeedbackService {
     private final TransactionTemplate transaction;
     private final UnitDirectory units;
     FeedbackService(FeedbackRepository repository,TransactionTemplate transaction,UnitDirectory units) { this.repository=repository;this.transaction=transaction;this.units=units; }
-    Created create(String owner,UUID key,FeedbackApi.Create request,String bearer) {
+    Created create(String owner,UUID key,FeedbackApi.Create request) {
         String title=request.title().strip(),description=request.description().strip();
         if(title.isBlank()||description.length()<10)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"invalid_feedback");
         String hash=hash(request.kind()+"\u0000"+title+"\u0000"+description+"\u0000"+request.language()+"\u0000"+(request.unitId()==null ? "" : request.unitId()));
         var existing=repository.findByOwnerAndRequestKey(owner,key);
         if(existing.isPresent())return replay(existing.get(),hash);
-        var destination=units.destination(request.unitId(),bearer);
+        var destination=units.destination(request.unitId());
         Feedback feedback=new Feedback();feedback.publicId=UUID.randomUUID();feedback.owner=owner;feedback.requestKey=key;
         feedback.kind=request.kind().name();feedback.title=title;feedback.description=description;feedback.language=request.language();
         feedback.status="RECEIVED";feedback.createdAt=Instant.now();feedback.payloadHash=hash;

@@ -29,7 +29,7 @@ class FeedbackApi {
     @PostMapping
     ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt principal, @RequestHeader("Idempotency-Key") UUID key,
                                   @Valid @RequestBody Create request) {
-        var result=service.create(principal.getSubject(),key,request,principal.getTokenValue());
+        var result=service.create(principal.getSubject(),key,request);
         var response=ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .cacheControl(CacheControl.noStore()).location(URI.create("/api/nextvoice/feedback/"+result.feedback().publicId));
         return response.body(service.detail(result.feedback()));

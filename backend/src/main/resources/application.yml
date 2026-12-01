@@ -36,5 +36,8 @@ nextvoice:
   routing:
     default-pool: ${NEXTVOICE_DEFAULT_POOL:central-feedback}
   nextorg:
-    url: ${NEXTORG_URL}
-    institution-id: ${NEXTVOICE_INSTITUTION_ID}
+    url: ${NEXTORG_URL:}
+    institution-id: ${NEXTVOICE_INSTITUTION_ID:}
+    token-url: ${NEXTORG_TOKEN_URL:}
+    client-id: ${NEXTORG_CLIENT_ID:nextvoice-org-reader}
+    client-secret: ${NEXTORG_CLIENT_SECRET:}

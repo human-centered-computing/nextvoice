@@ -82,6 +82,12 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
 
-## Unreleased routing draft
+## NV-P02 — positive feedback and institution targets
 
-This branch contains an incomplete positive-feedback and unit-routing backend draft. It is NOT the deployed pilot baseline (ff6be1486d9a7f85ba4fea453386e00536f78c38). Appreciation/thanks kinds, destination snapshots and a forward migration are prototyped. The draft still forwards the user token for directory lookup; replace this with the planned narrowly scoped service identity before rollout. The unit selector, institution deployment settings and complete end-to-end acceptance are pending. Do not change the institution source pin or apply the migration merely because this branch is published.
+Appreciation and thanks are first-class kinds. An authenticated author can optionally select an active institution unit/program; no selection uses the configured central pool. A safe destination snapshot appears on confirmation and own-record detail. This is qualitative feedback, not a satisfaction score.
+
+Target lookup uses a dedicated client-credentials workload with `nextorg.routing.read`, NextOrg audience and institution scope. Author tokens are never forwarded. The workload has no identity-management or organization-write permission. Token caching is bounded, revoked tokens refresh once, redirects/response size are bounded, and lookup failure never silently changes a selected destination. Central intake remains independent of optional NextOrg availability.
+
+Configuration: `NEXTORG_URL`, `NEXTVOICE_INSTITUTION_ID`, `NEXTVOICE_DEFAULT_POOL`, `NEXTORG_TOKEN_URL`, `NEXTORG_CLIENT_ID`, and private `NEXTORG_CLIENT_SECRET`. Generic central-only Compose can omit the directory settings; target lookup then reports unavailable. Harran settings and workload provisioning belong to NextConfig. V2 is forward-only; preserve applied V1 and take a private PostgreSQL backup before upgrading. Existing records default to central; retain stable pool IDs.
+
+Automated verification: 17 backend tests and the shared 47-test UI suite. The institution deployment/live acceptance state and pinned source evidence are recorded in NextRoadmap NV-P02. Response/task/project workflows and independent acceptance remain separate stages.

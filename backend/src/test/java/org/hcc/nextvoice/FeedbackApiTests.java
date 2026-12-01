@@ -51,19 +51,33 @@ class FeedbackApiTests {
     static final AtomicInteger directoryStatus=new AtomicInteger(200);
     static final AtomicReference<String> directoryBody=new AtomicReference<>(CATALOG);
     static HttpServer directory;
+    static final AtomicInteger tokenStatus=new AtomicInteger(200),tokenRequests=new AtomicInteger(),directory401s=new AtomicInteger();
+    static final AtomicReference<String> issuedToken=new AtomicReference<>(),lastDirectoryBearer=new AtomicReference<>();
     @DynamicPropertySource static void directoryProperties(DynamicPropertyRegistry properties) throws Exception {
         directory=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
-        directory.createContext("/api/nextorg/units",exchange->{
-            if(exchange.getRequestHeaders().getFirst("Authorization")==null){exchange.sendResponseHeaders(401,-1);exchange.close();return;}
+        directory.createContext("/api/nextorg/routing-targets",exchange->{
+            lastDirectoryBearer.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            if(directory401s.getAndUpdate(value->Math.max(0,value-1))>0||!("Bearer "+issuedToken.get()).equals(lastDirectoryBearer.get())){exchange.sendResponseHeaders(401,-1);exchange.close();return;}
             byte[] data=directoryBody.get().getBytes(StandardCharsets.UTF_8);exchange.getResponseHeaders().add("Content-Type","application/json");
             exchange.sendResponseHeaders(directoryStatus.get(),data.length);exchange.getResponseBody().write(data);exchange.close();
-        });directory.start();properties.add("nextvoice.nextorg.url",()->"http://127.0.0.1:"+directory.getAddress().getPort());
+        });
+        directory.createContext("/token",exchange->{
+            String form=new String(exchange.getRequestBody().readAllBytes(),StandardCharsets.UTF_8);
+            if(!form.contains("grant_type=client_credentials")||!form.contains("client_id=synthetic-reader")||!form.contains("client_secret=synthetic-secret")){exchange.sendResponseHeaders(400,-1);exchange.close();return;}
+            issuedToken.set("synthetic-reader-"+tokenRequests.incrementAndGet());
+            byte[] response=("{\"access_token\":\""+issuedToken.get()+"\",\"token_type\":\"Bearer\",\"expires_in\":300}").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(tokenStatus.get(),response.length);exchange.getResponseBody().write(response);exchange.close();
+        });
+        directory.start();properties.add("nextvoice.nextorg.token-url",()->"http://127.0.0.1:"+directory.getAddress().getPort()+"/token");
+        properties.add("nextvoice.nextorg.client-id",()->"synthetic-reader");properties.add("nextvoice.nextorg.client-secret",()->"synthetic-secret");
+        properties.add("nextvoice.nextorg.url",()->"http://127.0.0.1:"+directory.getAddress().getPort());
     }
     @AfterAll static void stopDirectory() {if(directory!=null)directory.stop(0);}
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired FeedbackRepository repository;
-    @BeforeEach void clean() {repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);}
+    @Autowired OrgReaderToken readerTokens;
+    @BeforeEach void clean() {repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
     String token(String owner) {return token(owner,ISSUER,"nextvoice-api",Instant.now().plusSeconds(600));}
     String token(String owner,String issuer,String audience,Instant expires) {
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -164,4 +178,18 @@ class FeedbackApiTests {
         create("participant-a",UUID.randomUUID(),routed("faculty-a"),503);assertEquals(1,repository.count());
     }
 
+    @Test void userWithoutOrgRolesUsesOnlyCachedWorkloadTokenForTargets() throws Exception {
+        for(int i=0;i<2;i++)mvc.perform(get("/api/nextvoice/units").header("Authorization","Bearer "+token("ordinary-participant"))).andExpect(status().isOk());
+        assertEquals(1,tokenRequests.get());assertEquals("Bearer synthetic-reader-1",lastDirectoryBearer.get());
+        assertNotEquals("Bearer "+token("ordinary-participant"),lastDirectoryBearer.get());
+    }
+    @Test void readerTokenFailureLeavesCentralIntakeAvailableAndDoesNotLeakSecret() throws Exception {
+        tokenStatus.set(503);String failed=create("participant-a",UUID.randomUUID(),routed("faculty-a"),503);
+        assertFalse(failed.contains("synthetic-secret"));assertFalse(failed.contains("synthetic-reader-"));
+        create("participant-a",UUID.randomUUID(),body("Central despite reader outage"),201);assertEquals(1,repository.count());
+    }
+    @Test void revokedReaderTokenIsRefreshedOnceWithoutForwardingUserIdentity() throws Exception {
+        directory401s.set(1);create("participant-a",UUID.randomUUID(),routed("faculty-a"),201);
+        assertEquals(2,tokenRequests.get());assertEquals("Bearer synthetic-reader-2",lastDirectoryBearer.get());
+    }
 }

@@ -82,6 +82,10 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
 
-## Unreleased routing draft
+## NV-P02 — olumlu geri bildirim ve kurum hedefleri
 
-Bu dal takdir/teşekkür ve birime yönlendirme için tamamlanmamış arka uç taslağıdır; çalışan pilot sürümü değildir. Hedef bilgisi ve ileri veritabanı geçişi prototiplenmiştir. Birim sorgusunda kullanıcı belirteci iletimi yerine dar kapsamlı servis kimliği hazırlanmalıdır. Birim seçim ekranı, kurum dağıtım ayarları ve uçtan uca kabul henüz tamamlanmadı. Dalın yüklenmesi dağıtım onayı değildir; çalışan kaynak sabitini değiştirmeyin.
+Takdir ve teşekkür ayrı türlerdir. Giriş yapan kullanıcı aktif birim/program seçebilir; seçim yapılmazsa kurumun merkezi havuzu kullanılır. Kaydedilen hedef bilgisi onay ve kişisel takip ekranında korunur. Bu veri nitel geri bildirimdir; memnuniyet puanı değildir.
+
+Birim sorgusu yalnız `nextorg.routing.read` ve kurum kapsamı olan servis kimliğiyle yapılır; kullanıcı belirteci başka servise iletilmez. Servis kimliğine kimlik yönetimi ya da birim değiştirme yetkisi verilmez. Seçilen hedef sorgulanamıyorsa merkeze sessiz yönlendirme yapılmaz; merkezi gönderim birim servisi arızasında da çalışır.
+
+Kurum ayarları ve özel servis parolası NextConfig tarafından hazırlanır. V2 geçişinden önce özel veritabanı yedeği alın; uygulanmış V1 dosyasını değiştirmeyin. 17 servis testi ve ortak arayüzün 47 testi geçti. Güncel dağıtım kanıtı NextRoadmap NV-P02 kaydındadır. Yanıt/görev/proje süreçleri sonraki ayrı aşamalardır.

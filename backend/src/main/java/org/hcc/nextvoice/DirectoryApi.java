@@ -11,6 +11,6 @@ class DirectoryApi {
     DirectoryApi(UnitDirectory directory) {this.directory=directory;}
     @GetMapping("/api/nextvoice/units")
     ResponseEntity<UnitDirectory.Catalog> units(@AuthenticationPrincipal Jwt principal) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(directory.catalog(principal.getTokenValue()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(directory.catalog());
     }
 }

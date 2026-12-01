@@ -75,6 +75,10 @@ cd ../nextconfig/harran.edu.tr/NextVoice
 docker compose --env-file .runtime/deployment.env -f docker-compose.yml up -d --build
 ```
 
-## Unreleased routing draft
+## NV-P02 — positives Feedback und Institutionsziele
 
-Dieser Zweig enthält einen unvollständigen Backend-Entwurf für Anerkennung/Dank und Einheitenzuordnung, nicht den bereitgestellten Pilotstand. Ziel-Snapshots und eine Vorwärtsmigration sind prototypisiert. Die Weiterleitung des Benutzertokens muss vor dem Rollout durch eine eng begrenzte Dienstidentität ersetzt werden. Zielauswahl, Institutionskonfiguration und vollständige Ende-zu-Ende-Abnahme stehen aus. Veröffentlichung ist keine Bereitstellungsfreigabe.
+Anerkennung und Dank sind eigene Kategorien. Angemeldete Personen können eine aktive Einheit oder ein Programm wählen; ohne Auswahl gilt der zentrale Institutionspool. Gespeicherte Zielinformationen bleiben in Bestätigung und eigener Nachverfolgung erhalten. Dies ist qualitatives Feedback, kein Zufriedenheitswert.
+
+Die Zielabfrage verwendet eine Dienstidentität mit ausschließlich `nextorg.routing.read` und Institutionsbereich; Benutzertokens werden nicht weitergeleitet. Keine Identitätsverwaltung oder Organisationsänderung ist erlaubt. Ein nicht erreichbares gewähltes Ziel wird niemals stillschweigend zentral umgeleitet. Zentrale Einreichung bleibt ohne NextOrg möglich.
+
+Institutionseinstellungen und privates Dienstgeheimnis stammen aus NextConfig. Vor der Vorwärtsmigration V2 eine private Datenbanksicherung erstellen; angewandtes V1 nicht ändern. 17 Backendtests und 47 gemeinsame Frontendtests bestanden. Aktueller Bereitstellungsnachweis: NextRoadmap NV-P02. Antwort-, Aufgaben- und Projektprozesse bleiben spätere Stufen.
