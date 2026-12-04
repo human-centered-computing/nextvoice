@@ -1,6 +1,6 @@
 package org.hcc.nextvoice;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import org.junit.jupiter.api.*;
@@ -19,7 +19,7 @@ import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import java.security.*;
 import java.security.interfaces.RSAPublicKey;
@@ -149,7 +149,7 @@ class FeedbackApiTests {
     @Test void validatesContentAndRejectsForgedOwner() throws Exception {
         create("participant-a",UUID.randomUUID(),body(" "),400);
         create("participant-a",UUID.randomUUID(),body("x".repeat(161)),400);
-        var forged=json.readTree(body("Forged identity"));((com.fasterxml.jackson.databind.node.ObjectNode)forged).put("owner","participant-b");
+        var forged=json.readTree(body("Forged identity"));((tools.jackson.databind.node.ObjectNode)forged).put("owner","participant-b");
         create("participant-a",UUID.randomUUID(),json.writeValueAsString(forged),400);assertEquals(0,repository.count());
     }
     @Test void rejectsWrongIssuerAudienceExpiredAndMissingSubject() throws Exception {
@@ -173,14 +173,14 @@ class FeedbackApiTests {
     }
     @Test void appreciationAndThanksAreExplicitKindsAndUnselectedRoutesCentrally() throws Exception {
         for(String kind:List.of("APPRECIATION","THANKS")) {
-            var data=json.readTree(body("Positive feedback"));((com.fasterxml.jackson.databind.node.ObjectNode)data).put("kind",kind);
+            var data=json.readTree(body("Positive feedback"));((tools.jackson.databind.node.ObjectNode)data).put("kind",kind);
             var result=json.readTree(create("participant-a",UUID.randomUUID(),json.writeValueAsString(data),201));
             assertEquals(kind,result.get("kind").asText());assertEquals("CENTRAL",result.at("/destination/type").asText());
             assertEquals("central-feedback",result.at("/destination/id").asText());assertTrue(result.at("/destination/unitId").isNull());
         }
     }
     String routed(String id) throws Exception {
-        var data=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(body("Unit feedback"));data.put("unitId",id);return json.writeValueAsString(data);
+        var data=(tools.jackson.databind.node.ObjectNode)json.readTree(body("Unit feedback"));data.put("unitId",id);return json.writeValueAsString(data);
     }
     @Test void acceptsOnlyActiveSelectableNextOrgEntriesAndPreservesTheirKinds() throws Exception {
         var unit=json.readTree(create("participant-a",UUID.randomUUID(),routed("faculty-a"),201));
@@ -222,7 +222,7 @@ class FeedbackApiTests {
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(),claims)).getTokenValue();
     }
     String operator(){return operator("synthetic.example","nextvoice.center.view","nextvoice.center.assign","nextvoice.center.respond","nextvoice.center.resolve","nextvoice.center.create");}
-    com.fasterxml.jackson.databind.JsonNode newCase() throws Exception{return json.readTree(create("participant-a",UUID.randomUUID(),body("Center test feedback"),201));}
+    tools.jackson.databind.JsonNode newCase() throws Exception{return json.readTree(create("participant-a",UUID.randomUUID(),body("Center test feedback"),201));}
     String action(String identity,String id,String operation,UUID key,Map<String,Object> data,int expected) throws Exception{
         return mvc.perform(post("/api/nextvoice/center/feedback/"+id+"/"+operation).header("Authorization","Bearer "+identity).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(data))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();
     }
@@ -295,7 +295,7 @@ class FeedbackApiTests {
         mvc.perform(post("/api/nextvoice/center/feedback").header("Authorization","Bearer "+operator()).header("Idempotency-Key",UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON).content(data)).andExpect(status().isBadRequest());assertEquals(0,repository.count());
     }
     @Test void usersCannotForgeCenterOriginAndCenterCreateIsAnIndependentPermission() throws Exception{
-        var forged=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(body("Forged center provenance"));forged.put("createdVia","NEXTVOICE_CENTER");create("participant-a",UUID.randomUUID(),json.writeValueAsString(forged),400);
+        var forged=(tools.jackson.databind.node.ObjectNode)json.readTree(body("Forged center provenance"));forged.put("createdVia","NEXTVOICE_CENTER");create("participant-a",UUID.randomUUID(),json.writeValueAsString(forged),400);
         String data=json.writeValueAsString(Map.of("beneficiaryId",BENEFICIARY,"feedback",json.readTree(body("No create permission"))));
         mvc.perform(post("/api/nextvoice/center/feedback").header("Authorization","Bearer "+operator("synthetic.example","nextvoice.center.view","nextvoice.center.resolve")).header("Idempotency-Key",UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON).content(data)).andExpect(status().isForbidden());assertEquals(0,repository.count());
     }
@@ -305,7 +305,7 @@ class FeedbackApiTests {
         String legacy="PROBLEM\u0000"+title+"\u0000Synthetic feedback used only in tests.\u0000en";
         row.payloadHash=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(legacy.getBytes(StandardCharsets.UTF_8)));repository.saveAndFlush(row);
         assertEquals(first.get("id"),json.readTree(create("participant-a",key,content,200)).get("id"));
-        var changed=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(content);changed.put("unitId","faculty-a");create("participant-a",key,json.writeValueAsString(changed),409);
+        var changed=(tools.jackson.databind.node.ObjectNode)json.readTree(content);changed.put("unitId","faculty-a");create("participant-a",key,json.writeValueAsString(changed),409);
     }
     String representative(String user,String scope){
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -313,7 +313,7 @@ class FeedbackApiTests {
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(),claims)).getTokenValue();
     }
     String representativeManager(){return operator("synthetic.example","nextvoice.center.view","nextvoice.center.representatives");}
-    com.fasterxml.jackson.databind.JsonNode addRepresentative(String unit) throws Exception{
+    tools.jackson.databind.JsonNode addRepresentative(String unit) throws Exception{
         return json.readTree(mvc.perform(post("/api/nextvoice/center/representatives").header("Authorization","Bearer "+representativeManager()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("unitId",unit,"userId",BENEFICIARY)))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
     @Test void onlyExplicitCenterManagerCanMaintainRegisteredActiveUnitRepresentatives() throws Exception{
@@ -345,8 +345,8 @@ class FeedbackApiTests {
         mvc.perform(post("/api/nextvoice/representative/feedback/"+id+"/support").header("Authorization","Bearer "+rep).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(note)).andExpect(status().isNotFound());
     }
 
-    com.fasterxml.jackson.databind.JsonNode closureCase()throws Exception{var created=json.readTree(create(BENEFICIARY,UUID.randomUUID(),body("Synthetic human closure"),201));return json.readTree(action(operator(),created.get("id").asText(),"resolve",UUID.randomUUID(),Map.of("version",0,"message","A proposed remedy ready for the owner to evaluate."),200));}
-    String answer(com.fasterxml.jackson.databind.JsonNode record,String owner,UUID key,Map<String,Object> answer,int expected)throws Exception{return mvc.perform(post("/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()).header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(answer))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
+    tools.jackson.databind.JsonNode closureCase()throws Exception{var created=json.readTree(create(BENEFICIARY,UUID.randomUUID(),body("Synthetic human closure"),201));return json.readTree(action(operator(),created.get("id").asText(),"resolve",UUID.randomUUID(),Map.of("version",0,"message","A proposed remedy ready for the owner to evaluate."),200));}
+    String answer(tools.jackson.databind.JsonNode record,String owner,UUID key,Map<String,Object> answer,int expected)throws Exception{return mvc.perform(post("/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()).header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(answer))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
     @Test void humanOwnerConfirmsAndRatesWithoutDuplicateEvidence()throws Exception{var record=closureCase();assertEquals("REQUESTED",record.at("/closure/state").asText());assertEquals(1,resultOutbox.count());var body=Map.<String,Object>of("version",1,"decision","CONFIRM","ratingStatus","RESPONDED","score",8,"comment","This remedy was useful to me.");answer(record,"other-person",UUID.randomUUID(),body,404);UUID key=UUID.randomUUID();var confirmed=json.readTree(answer(record,BENEFICIARY,key,body,200));assertEquals("CONFIRMED",confirmed.at("/closure/state").asText());assertEquals(8,confirmed.at("/closure/score").asInt());assertEquals(2,resultOutbox.count());assertEquals(confirmed,json.readTree(answer(record,BENEFICIARY,key,body,200)));assertEquals(2,resultOutbox.count());answer(record,BENEFICIARY,UUID.randomUUID(),body,409);assertFalse(resultOutbox.findAll().getLast().payload.contains("comment"));}
     @Test void declineDoesNotBecomeZeroAndReviewReopensCase()throws Exception{var record=closureCase();var body=Map.<String,Object>of("version",1,"decision","REVIEW","ratingStatus","DECLINED","comment","The proposed solution did not meet my needs.");var reviewed=json.readTree(answer(record,BENEFICIARY,UUID.randomUUID(),body,200));assertEquals("RECEIVED",reviewed.get("status").asText());assertEquals("REJECTED",reviewed.at("/closure/state").asText());assertTrue(reviewed.at("/closure/score").isNull());assertEquals(2,resultOutbox.count());var requested=json.readTree(action(operator(),record.get("id").asText(),"resolve",UUID.randomUUID(),Map.of("version",2,"message","An improved remedy after human review."),200));assertNotEquals(record.at("/closure/id"),requested.at("/closure/id"));assertEquals(2,closures.count());}
     @Test void invalidScoresAndNonHumanIdentityCannotSubmitBenefit()throws Exception{var record=closureCase();for(Object score:List.of(0,11,8.5)){var body=Map.<String,Object>of("version",1,"decision","CONFIRM","ratingStatus","RESPONDED","score",score);answer(record,BENEFICIARY,UUID.randomUUID(),body,400);}answer(record,BENEFICIARY,UUID.randomUUID(),Map.of("version",1,"decision","CONFIRM","ratingStatus","DECLINED","score",8),400);beneficiaryEnabled.set(false);answer(record,BENEFICIARY,UUID.randomUUID(),Map.of("version",1,"decision","CONFIRM","ratingStatus","DECLINED"),400);assertEquals("REQUESTED",closures.findAll().getFirst().state);assertEquals(1,resultOutbox.count());}
@@ -377,7 +377,7 @@ class FeedbackApiTests {
         mvc.perform(get("/api/nextvoice/feedback").param("state","CLOSED").header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
         var pending=closureCase();mvc.perform(get("/api/nextvoice/feedback").param("state","WAITING_CONFIRMATION").header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
     }
-    String amend(com.fasterxml.jackson.databind.JsonNode record,String owner,UUID key,Map<String,Object> body,int expected)throws Exception{return mvc.perform(put("/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()+"/assessment").header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
+    String amend(tools.jackson.databind.JsonNode record,String owner,UUID key,Map<String,Object> body,int expected)throws Exception{return mvc.perform(put("/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()+"/assessment").header("Authorization","Bearer "+token(owner)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();}
     @Test void assessmentCorrectionsAndWithdrawalKeepPrivateRevisionHistory()throws Exception{
         var record=closureCase();answer(record,BENEFICIARY,UUID.randomUUID(),Map.of("version",1,"decision","CONFIRM","ratingStatus","RESPONDED","score",8),200);
         var correction=Map.<String,Object>of("revision",1,"ratingStatus","RESPONDED","score",9,"comment","A private corrected assessment.");UUID key=UUID.randomUUID();amend(record,"other-person",key,correction,404);

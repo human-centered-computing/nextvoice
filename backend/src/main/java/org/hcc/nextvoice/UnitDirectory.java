@@ -1,8 +1,8 @@
 package org.hcc.nextvoice;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadConstraints;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,8 +24,9 @@ class UnitDirectory {
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).followRedirects(HttpClient.Redirect.NEVER).build();
     UnitDirectory(@Value("${nextvoice.nextorg.url}") String base,@Value("${nextvoice.nextorg.institution-id}") String institution,
                   @Value("${nextvoice.routing.default-pool}") String pool,ObjectMapper json,OrgReaderToken reader) {
-        this.reader=reader;this.base=base.replaceAll("/$","");this.institution=institution;this.pool=pool;this.json=json.copy();
-        this.json.getFactory().setStreamReadConstraints(StreamReadConstraints.builder().maxStringLength(1000).maxNestingDepth(8).maxDocumentLength(1_048_576).build());
+        this.reader=reader;this.base=base.replaceAll("/$","");this.institution=institution;this.pool=pool;
+        this.json=tools.jackson.databind.json.JsonMapper.builder(tools.jackson.core.json.JsonFactory.builder()
+            .streamReadConstraints(StreamReadConstraints.builder().maxStringLength(1000).maxNestingDepth(8).maxDocumentLength(1_048_576).build()).build()).configureForJackson2().build();
     }
     FeedbackApi.Destination destination(String id) {
         if(id==null)return new FeedbackApi.Destination("CENTRAL",pool,null,null,null);
