@@ -1,7 +1,7 @@
 package org.hcc.nextvoice;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.StreamReadConstraints;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.StreamReadConstraints;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -15,8 +15,9 @@ class ClientCredentialsToken {
     private String cached;
     private Instant expires=Instant.EPOCH;
     ClientCredentialsToken(String endpoint,String client,String secret,ObjectMapper json){
-        this.endpoint=endpoint;this.client=client;this.secret=secret;this.json=json.copy();
-        this.json.getFactory().setStreamReadConstraints(StreamReadConstraints.builder().maxStringLength(16384).maxDocumentLength(32768).maxNestingDepth(8).build());
+        this.endpoint=endpoint;this.client=client;this.secret=secret;
+        this.json=tools.jackson.databind.json.JsonMapper.builder(tools.jackson.core.json.JsonFactory.builder()
+            .streamReadConstraints(StreamReadConstraints.builder().maxStringLength(16384).maxDocumentLength(32768).maxNestingDepth(8).build()).build()).configureForJackson2().build();
     }
     synchronized void invalidate(){cached=null;expires=Instant.EPOCH;}
     synchronized String token() throws Exception {

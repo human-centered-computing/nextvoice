@@ -1,8 +1,8 @@
 package org.hcc.nextvoice;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.StreamReadConstraints;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.StreamReadConstraints;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +22,7 @@ class IdentityDirectory {
     private final IdentityReaderToken tokens;
     private final ObjectMapper json;
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).followRedirects(HttpClient.Redirect.NEVER).build();
-    IdentityDirectory(@Value("${nextvoice.identity.admin-url}") String base,IdentityReaderToken tokens,ObjectMapper json){this.base=base.replaceAll("/$","");this.tokens=tokens;this.json=json.copy();this.json.getFactory().setStreamReadConstraints(StreamReadConstraints.builder().maxDocumentLength(1_048_576).maxStringLength(20000).maxNestingDepth(12).build());}
+    IdentityDirectory(@Value("${nextvoice.identity.admin-url}") String base,IdentityReaderToken tokens,ObjectMapper json){this.base=base.replaceAll("/$","");this.tokens=tokens;this.json=tools.jackson.databind.json.JsonMapper.builder(tools.jackson.core.json.JsonFactory.builder().streamReadConstraints(StreamReadConstraints.builder().maxDocumentLength(1_048_576).maxStringLength(20000).maxNestingDepth(12).build()).build()).configureForJackson2().build();}
     List<Person> search(String query){
         if(query==null||query.strip().length()<2||query.length()>100)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"identity_search_minimum_two_characters");
         byte[] body=fetch("/users?search="+URLEncoder.encode(query.strip(),StandardCharsets.UTF_8)+"&max=20&briefRepresentation=true");
