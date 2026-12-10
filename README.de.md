@@ -60,8 +60,8 @@ Menschen können ein Problem melden, Verbesserungen vorschlagen oder Erfahrungen
 | --- | --- |
 | Einzelne Person teilt ein Problem, eine Idee oder persönliche Erfahrung mit | **NextVoice** |
 | Individuelle Rückmeldung zur Wirkung eines erledigten Vorhabens | **NextVoice** |
-| Strukturierte **Sammelbefragung** einer definierten Gruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md), Befragungs-/Konsultationsmodus |
-| Abstimmung oder formale Entscheidung einer berechtigten Personengruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md), Abstimmungsmodus |
+| Strukturierte **Sammelbefragung** einer definierten Gruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.de.md), Befragungs-/Konsultationsmodus |
+| Abstimmung oder formale Entscheidung einer berechtigten Personengruppe | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.de.md), Abstimmungsmodus |
 | Gemeinsame Prüfung der Daten und der belegbaren menschlichen Wirkung | [NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.de.md) |
 
 Eine Sammelbefragung ist nicht automatisch eine verbindliche Wahl. Wo Stimmgeheimnis vorgeschrieben ist, werden individuelle Stimmabgaben von identifizierbaren NextVoice-Daten getrennt.
@@ -73,7 +73,7 @@ Eine Sammelbefragung ist nicht automatisch eine verbindliche Wahl. Wo Stimmgehei
 Für jede Rückmeldung über NextVoice prüft die zuständige Stelle drei Wege und dokumentiert ihre Begründung:
 
 1. **Information:** Eine Frage beantworten, vorhandene Informationen teilen oder auf die passende Anlaufstelle verweisen.
-2. **Prozess:** Wenn eine Antwort allein nicht ausreicht, die zuständige Stelle und die nächsten Schritte festlegen. Bei Bedarf Aufgaben in [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) zuweisen und verfolgen.
+2. **Prozess:** Wenn eine Antwort allein nicht ausreicht, die zuständige Stelle und die nächsten Schritte festlegen. Bei Bedarf Aufgaben in [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.de.md) zuweisen und verfolgen.
 3. **Transformationsprojekt:** Wenn eine dauerhafte Veränderung nötig ist, den Bedarf in [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md) als Vorprojekt beschreiben und offene Fragen in NextAgora zur Diskussion stellen. Ein vollständiges Projekt erfordert die Freigabe durch zuständige Personen.
 
 Eine Rückmeldung erzeugt nicht automatisch eine Aufgabe oder ein Projekt. Der dritte Weg ist unter [Von der Rückmeldung zum Nutzen für Menschen](https://github.com/human-centered-computing/nextlife/blob/main/README.de.md#feedback-outcomes) beschrieben.

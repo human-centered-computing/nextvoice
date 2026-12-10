@@ -60,9 +60,9 @@
 | --- | --- |
 | فرد يصف مشكلة أو حلًا أو تجربة شخصية | **NextVoice** |
 | شخص يبلغ عما إذا كانت مهمة أو مشروع مكتمل قد ساعده | **NextVoice** |
-| طرح الأسئلة المنظمة نفسها على مجموعة محددة لجمع معلومات جماعية | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md) — وضع التشاور/الاستبيان الجماعي |
-| دعوة مجموعة مؤهلة محددة للتصويت على خيار مخول | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.md) — وضع القرار/التصويت |
-| تحليل الأدلة من هذه المصادر للنتائج الإنسانية الفعلية | [NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.md) |
+| طرح الأسئلة المنظمة نفسها على مجموعة محددة لجمع معلومات جماعية | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.ar.md) — وضع التشاور/الاستبيان الجماعي |
+| دعوة مجموعة مؤهلة محددة للتصويت على خيار مخول | [NextVote](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextVote/README.ar.md) — وضع القرار/التصويت |
+| تحليل الأدلة من هذه المصادر للنتائج الإنسانية الفعلية | [NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/README.ar.md) |
 
 يمكن لاستبيانات NextVote الجماعية جمع إجابات فردية ضمن مجموعة، لكن **غرضها الاستطلاع والتحليل الجماعيان**؛ ليست كل مسألة من هذا النوع اقتراعًا ملزمًا قانونيًا. قد تتطلب قواعد سرية الاقتراع الفصل التام عن سجلات NextVoice القابلة للتعرف.
 
@@ -95,7 +95,7 @@
 
 قد يساعد الذكاء الاصطناعي في الوصول اللغوي والنسخ والتصنيف وتجميع الاقتراحات وفحوص جودة القياس الأولية تحت الإشراف. يحدد البشر الأسئلة والحدود الأخلاقية ويصححون التصنيفات الخاطئة ويراجعون إشارات الضرر ويظلون مسؤولين عن القرارات. تتطلب إصدارات الذكاء الاصطناعي أو الخوارزمية الجديدة اختبارًا موثقًا وموافقة بشرية وإمكانية التراجع.
 
-[بروتوكول خوارزمية تقييم NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.md) · [الحوكمة التشاركية في NextAgora](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.md)
+[بروتوكول خوارزمية تقييم NextResult](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextResult/EVALUATION_ALGORITHM.md) · [الحوكمة التشاركية في NextAgora](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextAgora/discussions/participatory-governance/README.ar.md) · [NextLife](https://github.com/human-centered-computing/nextlife-framework/blob/main/README.ar.md)
 
 ## الإصدار التجريبي الأول للملاحظات
 
