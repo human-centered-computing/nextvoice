@@ -1,5 +1,7 @@
 # NextVoice — Individual Feedback and Human-Centered Evidence
 
+![NextVoice: Collects and tracks feedback](assets/module-cover.webp)
+
 **NextLife module.**
 
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
@@ -13,6 +15,10 @@
 **Purpose:** NextVoice is the proposed NextLife application for collecting **individual-level inputs**, including not only problems, complaints, ideas, objections and solution proposals, but also the **human-centered measurement data** necessary to evaluate whether institutional actions actually improve people's lives.
 
 **Implementation status:** The first pilot implements authenticated feedback submission and owner-only tracking. The remaining three-impact workflows and outcome measurements below remain planned. Independent review is required before production release.
+
+## Module relationships
+
+![NextVoice: Collects and tracks feedback. Authorized outcome measures.](assets/module-relationships.en.svg)
 
 ## Repository and module dependencies
 

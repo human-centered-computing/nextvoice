@@ -1,5 +1,7 @@
 # NextVoice — Individuelle Beteiligung und Daten zu menschenzentrierten Wirkungen
 
+![NextVoice: Erfasst und verfolgt Rückmeldungen](assets/module-cover.webp)
+
 **NextLife-Modul.**
 
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
@@ -13,6 +15,10 @@
 **Zweck:** NextVoice ist als NextLife-Anwendung konzipiert, in der Menschen nicht nur Probleme, Beschwerden, Ideen, Einwände und Lösungsvorschläge mitteilen, sondern auch **individuelle Erfahrungen und Messdaten zu den tatsächlichen Auswirkungen institutioneller Maßnahmen** bereitstellen.
 
 **Implementierungsstatus:** Der erste Pilot ermöglicht authentifiziertes Feedback und die Nachverfolgung eigener Einträge. Die weiteren drei Wirkungspfade und Ergebnismessungen bleiben geplant. Vor einer Produktionsfreigabe ist eine unabhängige Prüfung erforderlich.
+
+## Modulbeziehungen
+
+![NextVoice: Erfasst und verfolgt Rückmeldungen. Autorisierte Wirkungsmessungen.](assets/module-relationships.de.svg)
 
 ## Repository und Modulabhängigkeiten
 

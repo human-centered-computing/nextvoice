@@ -1,5 +1,7 @@
 # NextVoice — Bireysel Katılım ve İnsan Merkezli Ölçüm Verileri
 
+![NextVoice: Geri bildirimi toplar ve izler](assets/module-cover.webp)
+
 **NextLife modülü.**
 
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
@@ -13,6 +15,10 @@
 **Amaç:** NextVoice, bireylerin yalnızca sorun, şikâyet, fikir, itiraz ve çözüm önerilerini değil, **kurumsal müdahalelerin insan yaşamını ne ölçüde değiştirdiğini araştırmaya yarayan verileri** de iletebileceği NextLife uygulaması olarak planlanır.
 
 **Uygulama durumu:** İlk pilot; giriş sonrası geri bildirim gönderme ve yalnızca kendi kayıtlarını takip etme işlevlerini içerir. Aşağıdaki üç etki akışı ve sonuç ölçümleri sonraki aşamalardır. Üretim yayını öncesi bağımsız inceleme gerekir.
+
+## Modül ilişkileri
+
+![NextVoice: Geri bildirimi toplar ve izler. Yetkili etki ölçümleri.](assets/module-relationships.tr.svg)
 
 ## Depo ve modül bağımlılıkları
 
