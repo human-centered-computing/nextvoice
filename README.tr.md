@@ -1,5 +1,7 @@
 # NextVoice — Bireysel Katılım ve İnsan Merkezli Ölçüm Verileri
 
+**NextLife modülü.**
+
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
 > Bu özel depo Framework tanımından başlatılmıştır. Geliştirme, sürüm ve işletim hazırlığı ayrı inceleme gerektirir. Asıl Framework malzemesi ve geçmişi korunur.

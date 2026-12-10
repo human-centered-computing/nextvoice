@@ -1,5 +1,7 @@
 # NextVoice — Individual Feedback and Human-Centered Evidence
 
+**NextLife module.**
+
 [English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
 
 > This private repository is initialized from the Framework specification. Implementation, release and operational readiness require separate review. The original Framework material and history are preserved.
