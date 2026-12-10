@@ -66,9 +66,15 @@ A person's survey response does **not always constitute a new complaint**. Keep 
 
 NextVote group surveys can collect individual answers within a cohort, but their **purpose is collective solicitation and analysis**; not every such question is a legally binding ballot. Voting secrecy rules may require complete separation from identifiable NextVoice records.
 
-## Three-impact assessment and outcome loop
+## Three feedback outcomes and follow-up
 
-For each **feedback submission**, the responsible institution assesses: (1) a reasoned response, (2) whether a [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) assignment is needed, and (3) whether a [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.md) transformation project is warranted and authorized. **All three decisions are documented; tasks/projects are created only if justified.**
+For each submission to NextVoice, the responsible team assesses three routes and records its reasoning:
+
+1. **Information:** Answer the question, share existing information, or direct the person to the right resource.
+2. **Process:** If an answer alone is not enough, identify who is responsible and what happens next. Use [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) to assign and track work when needed.
+3. **Transformation project:** If lasting change is needed, use [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.md) to frame a preliminary project and bring open questions to NextAgora. A full project requires the appropriate human authorization.
+
+Feedback does not automatically create a task or project. See [From feedback to human benefit](https://github.com/human-centered-computing/nextlife/blob/main/README.md#from-feedback-to-human-benefit) for the third route.
 
 When a response, task, decision or project may have affected people, NextVoice can collect additional follow-up measures and testimonies. With appropriate authority and protections, those data flow to NextResult alongside NextVote group data and verified institutional records for evidence-based assessment. NextResult then returns authorized, understandable findings for review and follow-up.
 

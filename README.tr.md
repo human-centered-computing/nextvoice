@@ -66,9 +66,15 @@ Bireysel geri bildirim ve deneyimleri toplar, sonrasında ne yapıldığının t
 
 NextVote'un toplu bilgi toplaması, her sorunun bağlayıcı oy olduğu anlamına gelmez. Gizli oylar ile tanımlanabilir NextVoice kayıtları birleştirilemez.
 
-## Geri bildirimin üç etkisi ve sonuçların takibi
+## Geri bildirimin üç sonucu ve takibi
 
-Gerçek **geri bildirim** için kurumun üç etkisi ayrı değerlendirilir: **(1) yanıt ve bilgilendirme, (2) gerekiyorsa [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.tr.md) görevi, (3) gerekiyorsa yetkili onayıyla [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.tr.md) dönüşüm projesi**. Her üç değerlendirme belgelenir; her başvuru otomatik görev/proje oluşturmaz.
+NextVoice’a gelen geri bildirim için sorumlu birim üç yolu değerlendirir ve gerekçesini kaydeder:
+
+1. **Bilgilendirme:** Soruyu yanıtla, mevcut bilgiyi paylaş veya kişiyi doğru kaynağa yönlendir.
+2. **Süreç:** Yanıt tek başına yeterli değilse sorumluyu ve izlenecek adımları belirle. Gerekiyorsa [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.tr.md) üzerinden işi görevlendir ve takip et.
+3. **Dönüşüm projesi:** Kalıcı değişiklik gerekiyorsa ihtiyacı [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.tr.md) üzerinden ön proje olarak çerçevele ve belirsizlikleri NextAgora’da tartışmaya aç. Tam proje ancak gerekli yetkili onayıyla başlar.
+
+Her geri bildirim otomatik olarak görev veya proje oluşturmaz. Üçüncü yolun akışını [Geri bildirimden insan faydasına](https://github.com/human-centered-computing/nextlife/blob/main/README.tr.md#geri-bildirimden-insan-faydasına) bölümünde görebilirsin.
 
 Bu süreçlerin sonuçları insanların hayatını etkilediğinde NextVoice üzerinden yeniden ölçüm alınabilir. Hukuka uygun biçimde elde edilen bireysel gözlemler, NextVote'dan gelen toplu yanıtlar ve kurumsal uygulama kanıtlarıyla beraber NextResult'a değerlendirme girdisi olur.
 

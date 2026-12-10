@@ -66,9 +66,15 @@ Menschen können ein Problem melden, Verbesserungen vorschlagen oder Erfahrungen
 
 Eine Sammelbefragung ist nicht automatisch eine verbindliche Wahl. Wo Stimmgeheimnis vorgeschrieben ist, werden individuelle Stimmabgaben von identifizierbaren NextVoice-Daten getrennt.
 
-## Drei Wirkungen und Ergebnisüberprüfung
+## Drei mögliche Ergebnisse einer Rückmeldung
 
-Für jede **eigentliche Rückmeldung** werden drei Dimensionen getrennt bewertet: **(1) begründete Antwort, (2) erforderliche [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md)-Aufgabe und (3) erforderliches, genehmigtes [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md)-Transformationsvorhaben**. Die Bewertungen sind erforderlich, nicht die automatische Erzeugung von Aufgaben oder Projekten.
+Für jede Rückmeldung über NextVoice prüft die zuständige Stelle drei Wege und dokumentiert ihre Begründung:
+
+1. **Information:** Eine Frage beantworten, vorhandene Informationen teilen oder auf die passende Anlaufstelle verweisen.
+2. **Prozess:** Wenn eine Antwort allein nicht ausreicht, die zuständige Stelle und die nächsten Schritte festlegen. Bei Bedarf Aufgaben in [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) zuweisen und verfolgen.
+3. **Transformationsprojekt:** Wenn eine dauerhafte Veränderung nötig ist, den Bedarf in [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md) als Vorprojekt beschreiben und offene Fragen in NextAgora zur Diskussion stellen. Ein vollständiges Projekt erfordert die Freigabe durch zuständige Personen.
+
+Eine Rückmeldung erzeugt nicht automatisch eine Aufgabe oder ein Projekt. Der dritte Weg ist unter [Von der Rückmeldung zum Nutzen für Menschen](https://github.com/human-centered-computing/nextlife/blob/main/README.de.md#von-der-rückmeldung-zum-nutzen-für-menschen) beschrieben.
 
 Nach der Maßnahme können individuelle Erfahrungen erneut erhoben und unter zulässigen Bedingungen mit NextVote-Gruppendaten und institutionellen Nachweisen durch NextResult bewertet werden.
 
