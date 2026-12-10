@@ -1,10 +1,25 @@
 # NextVoice — Individuelle Beteiligung und Daten zu menschenzentrierten Wirkungen
 
-![NextVoice: Erfasst und verfolgt Rückmeldungen](assets/module-cover.webp)
-
 **NextLife-Modul.**
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+**Sprache wählen:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+![NextVoice: Erfasst und verfolgt Rückmeldungen](assets/module-cover.webp)
+
+## Rolle in NextLife
+
+Sammelt individuelle Rückmeldungen und persönliche Erfahrungen und verfolgt sie weiter.
+
+### Umfang und Schutzmaßnahmen
+
+Menschen können ein Problem melden, Verbesserungen vorschlagen oder Erfahrungen schildern. Individuelle Rückmeldungen und Wirkungsmessungen bleiben getrennt.
+
+## Zugehörige Module
+
+- [NextResult](https://github.com/human-centered-computing/nextresult/blob/main/README.de.md) · Bewertet anhand von Rückmeldungen und weiteren Nachweisen, welchen Nutzen und welche Schäden Menschen erfahren.
+- [NextAgora](https://github.com/human-centered-computing/nextagora/blob/main/README.de.md) · Offener Raum, um Ideen vor der Planung zu diskutieren, zu prüfen und zu verbessern.
+
+## Vorhandene Dokumentation
 
 > Dieses private Repository wurde anhand der Framework-Spezifikation eingerichtet. Implementierung, Veröffentlichung und Betriebsreife erfordern eine gesonderte Prüfung. Originalmaterial und Historie bleiben im Framework erhalten.
 >

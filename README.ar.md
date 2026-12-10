@@ -1,6 +1,29 @@
 # NextVoice — التغذية الراجعة الفردية والأدلة المتمحورة حول الإنسان
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+**وحدة NextLife.**
+
+**اختر اللغة:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+![NextVoice · وحدة NextLife](assets/module-cover.webp)
+
+## الدور في NextLife
+
+يجمع الملاحظات الفردية والتجارب المعيشة ويتابعها.
+
+### النطاق وتدابير الحماية
+
+يمكن للناس الإبلاغ عن مشكلة أو اقتراح تحسين أو وصف تجربة. وتُفصل الملاحظات الفردية عن المقاييس المستخدمة لتقييم النتائج.
+
+![NextVoice · مخطط علاقات الوحدة](assets/module-relationships.shared.svg)
+
+*يعرض المخطط علاقات التصميم، ولا يثبت وجود تكامل تشغيلي.*
+
+## الوحدات ذات الصلة
+
+- [NextResult](https://github.com/human-centered-computing/nextresult/blob/main/README.ar.md) · يقيّم المنافع والأضرار التي تلحق بالناس استنادًا إلى الملاحظات والأدلة الأخرى.
+- [NextAgora](https://github.com/human-centered-computing/nextagora/blob/main/README.ar.md) · مساحة مفتوحة لمناقشة الأفكار واختبارها وتحسينها قبل التخطيط.
+
+## الوثائق الحالية
 
 > تم إعداد هذا المستودع الخاص استنادًا إلى مواصفات إطار العمل. يتطلب التنفيذ والإصدار والجاهزية التشغيلية مراجعة مستقلة. وتُحفظ المواد الأصلية وسجلها في إطار العمل.
 >

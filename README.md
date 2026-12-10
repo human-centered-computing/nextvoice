@@ -1,10 +1,25 @@
 # NextVoice — Individual Feedback and Human-Centered Evidence
 
-![NextVoice: Collects and tracks feedback](assets/module-cover.webp)
-
 **NextLife module.**
 
-[English](README.md) · [Deutsch](README.de.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md)
+**Read in:** [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [العربية](README.ar.md) · [Kurmancî](README.ku.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+![NextVoice: Collects and tracks feedback](assets/module-cover.webp)
+
+## Role in NextLife
+
+Collects individual feedback and lived experience and tracks follow-up.
+
+### Scope and safeguards
+
+People can report a problem, suggest an improvement or describe an experience. Distinguish personal feedback from outcome measures.
+
+## Related modules
+
+- [NextResult](https://github.com/human-centered-computing/nextresult/blob/main/README.md) · Assesses benefits and harms to people using feedback and other evidence.
+- [NextAgora](https://github.com/human-centered-computing/nextagora/blob/main/README.md) · Open place to debate, test and improve ideas before planning.
+
+## Existing documentation
 
 > This private repository is initialized from the Framework specification. Implementation, release and operational readiness require separate review. The original Framework material and history are preserved.
 >
