@@ -66,6 +66,8 @@ A person's survey response does **not always constitute a new complaint**. Keep 
 
 NextVote group surveys can collect individual answers within a cohort, but their **purpose is collective solicitation and analysis**; not every such question is a legally binding ballot. Voting secrecy rules may require complete separation from identifiable NextVoice records.
 
+<a name="feedback-outcomes"></a>
+
 ## Three feedback outcomes and follow-up
 
 For each submission to NextVoice, the responsible team assesses three routes and records its reasoning:
@@ -74,7 +76,7 @@ For each submission to NextVoice, the responsible team assesses three routes and
 2. **Process:** If an answer alone is not enough, identify who is responsible and what happens next. Use [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) to assign and track work when needed.
 3. **Transformation project:** If lasting change is needed, use [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.md) to frame a preliminary project and bring open questions to NextAgora. A full project requires the appropriate human authorization.
 
-Feedback does not automatically create a task or project. See [From feedback to human benefit](https://github.com/human-centered-computing/nextlife/blob/main/README.md#from-feedback-to-human-benefit) for the third route.
+Feedback does not automatically create a task or project. See [From feedback to human benefit](https://github.com/human-centered-computing/nextlife/blob/main/README.md#feedback-outcomes) for the third route.
 
 When a response, task, decision or project may have affected people, NextVoice can collect additional follow-up measures and testimonies. With appropriate authority and protections, those data flow to NextResult alongside NextVote group data and verified institutional records for evidence-based assessment. NextResult then returns authorized, understandable findings for review and follow-up.
 

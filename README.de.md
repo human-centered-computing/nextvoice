@@ -66,6 +66,8 @@ Menschen können ein Problem melden, Verbesserungen vorschlagen oder Erfahrungen
 
 Eine Sammelbefragung ist nicht automatisch eine verbindliche Wahl. Wo Stimmgeheimnis vorgeschrieben ist, werden individuelle Stimmabgaben von identifizierbaren NextVoice-Daten getrennt.
 
+<a name="feedback-outcomes"></a>
+
 ## Drei mögliche Ergebnisse einer Rückmeldung
 
 Für jede Rückmeldung über NextVoice prüft die zuständige Stelle drei Wege und dokumentiert ihre Begründung:
@@ -74,7 +76,7 @@ Für jede Rückmeldung über NextVoice prüft die zuständige Stelle drei Wege u
 2. **Prozess:** Wenn eine Antwort allein nicht ausreicht, die zuständige Stelle und die nächsten Schritte festlegen. Bei Bedarf Aufgaben in [NextTask](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextTask/README.md) zuweisen und verfolgen.
 3. **Transformationsprojekt:** Wenn eine dauerhafte Veränderung nötig ist, den Bedarf in [NextProject](https://github.com/human-centered-computing/nextlife-framework/blob/main/NextProject/README.de.md) als Vorprojekt beschreiben und offene Fragen in NextAgora zur Diskussion stellen. Ein vollständiges Projekt erfordert die Freigabe durch zuständige Personen.
 
-Eine Rückmeldung erzeugt nicht automatisch eine Aufgabe oder ein Projekt. Der dritte Weg ist unter [Von der Rückmeldung zum Nutzen für Menschen](https://github.com/human-centered-computing/nextlife/blob/main/README.de.md#von-der-rückmeldung-zum-nutzen-für-menschen) beschrieben.
+Eine Rückmeldung erzeugt nicht automatisch eine Aufgabe oder ein Projekt. Der dritte Weg ist unter [Von der Rückmeldung zum Nutzen für Menschen](https://github.com/human-centered-computing/nextlife/blob/main/README.de.md#feedback-outcomes) beschrieben.
 
 Nach der Maßnahme können individuelle Erfahrungen erneut erhoben und unter zulässigen Bedingungen mit NextVote-Gruppendaten und institutionellen Nachweisen durch NextResult bewertet werden.
 

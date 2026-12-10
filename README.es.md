@@ -18,6 +18,20 @@ Las personas pueden comunicar un problema, sugerir una mejora o describir una ex
 
 *El diagrama muestra relaciones de diseño, no una integración operativa.*
 
+<a name="feedback-outcomes"></a>
+
+## Tres resultados de la retroalimentación y su seguimiento
+
+Para cada aporte recibido en NextVoice, el equipo responsable evalúa estas tres vías y registra el motivo de su decisión:
+
+1. **Información:** Responder una pregunta, compartir información disponible u orientar a la persona hacia el recurso adecuado.
+2. **Proceso:** Si una respuesta no resuelve el asunto, remitirlo al equipo competente y definir quién se hará cargo y cuáles serán los próximos pasos.
+3. **Proyecto de transformación:** Si hace falta un cambio duradero, plantear la necesidad en NextProject como un anteproyecto y llevar las cuestiones abiertas a NextAgora para debatirlas.
+
+Solo la tercera vía entra en el ciclo del proyecto. El proyecto completo requiere la aprobación de las personas autorizadas.
+
+[Ciclo del proyecto en NextLife](https://github.com/human-centered-computing/nextlife/blob/main/README.es.md#feedback-outcomes)
+
 ## Módulos relacionados
 
 - [NextResult](https://github.com/human-centered-computing/nextresult/blob/main/README.es.md) · Evalúa los beneficios y perjuicios para las personas mediante sus aportaciones y otras evidencias.
