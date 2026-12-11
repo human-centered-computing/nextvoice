@@ -2,6 +2,8 @@
 
 # NextVoice — التغذية الراجعة الفردية والأدلة المتمحورة حول الإنسان
 
+[سير العمل والخوارزمية (بالإنجليزية)](docs/WORKFLOW.md)
+
 **وحدة NextLife.**
 
 ![NextVoice · وحدة NextLife](assets/module-cover.webp)

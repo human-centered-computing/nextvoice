@@ -2,6 +2,8 @@
 
 # NextVoice — Individual Feedback and Human-Centered Evidence
 
+[Workflow and algorithm](docs/WORKFLOW.md)
+
 **NextLife module.**
 
 ![NextVoice: Collects and tracks feedback](assets/module-cover.webp)
