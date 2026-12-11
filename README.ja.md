@@ -2,6 +2,8 @@
 
 # NextVoice
 
+[ワークフローとアルゴリズム（英語）](docs/WORKFLOW.md)
+
 **NextLifeモジュール.**
 
 ![NextVoice · NextLifeモジュール](assets/module-cover.webp)

@@ -2,6 +2,8 @@
 
 # NextVoice — Individuelle Beteiligung und Daten zu menschenzentrierten Wirkungen
 
+[Ablauf und Algorithmus (Englisch)](docs/WORKFLOW.md)
+
 **NextLife-Modul.**
 
 ![NextVoice: Erfasst und verfolgt Rückmeldungen](assets/module-cover.webp)

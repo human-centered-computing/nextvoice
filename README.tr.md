@@ -2,6 +2,8 @@
 
 # NextVoice — Bireysel Katılım ve İnsan Merkezli Ölçüm Verileri
 
+[İş akışı ve algoritma](docs/WORKFLOW.tr.md)
+
 **NextLife modülü.**
 
 ![NextVoice: Geri bildirimi toplar ve izler](assets/module-cover.webp)

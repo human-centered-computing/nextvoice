@@ -2,6 +2,8 @@
 
 # NextVoice
 
+[Herikîna kar û algorîtma (Îngilîzî)](docs/WORKFLOW.md)
+
 **Modûla NextLife.**
 
 ![NextVoice · Modûla NextLife](assets/module-cover.webp)
