@@ -1,0 +1,81 @@
+name: NextVoice isolated Harran-source candidate
+on:
+  push:
+    branches: [test/harran-001ebe2a]
+    paths: [.github/workflows/harran-source-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/test/harran-001ebe2a' && github.repository == 'human-centered-computing/nextvoice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE: 001ebe2ae31c638cdde23b736809586f4a6ff010
+      IMAGE: nextvoice-harran-source:001ebe2a
+      POSTGRES: docker.io/library/postgres@sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 001ebe2ae31c638cdde23b736809586f4a6ff010
+          path: pinned-source
+          persist-credentials: false
+      - name: Build exact source and run product tests
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-source rev-parse HEAD)" = "$SOURCE"
+          docker build --label "org.opencontainers.image.revision=$SOURCE" \
+            --label "org.opencontainers.image.source=https://github.com/human-centered-computing/nextvoice" \
+            -t "$IMAGE" pinned-source
+      - name: Real PostgreSQL migration and loopback signed feedback acceptance
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          export POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          export NEXTVOICE_DB_PASSWORD="$POSTGRES_PASSWORD"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -pkeyopt rsa_keygen_pubexp:65537 -out "$tmp/fixture.pem" >/dev/null 2>&1
+          python3 .github/smoke/nextvoice-local.py serve "$tmp/fixture.pem" &
+          server=$!
+          cleanup() { docker rm -fv nextvoice-ci-api nextvoice-ci-db >/dev/null 2>&1 || true; kill "$server" 2>/dev/null || true; rm -rf -- "$tmp"; }
+          trap cleanup EXIT
+          docker run -d --name nextvoice-ci-db -p 127.0.0.1:15439:5432 \
+            -e POSTGRES_PASSWORD -e POSTGRES_USER=nextvoice -e POSTGRES_DB=nextvoice "$POSTGRES" >/dev/null
+          ready=0
+          for delay in {1..45}; do
+            if docker exec nextvoice-ci-db pg_isready -h 127.0.0.1 -U nextvoice -d nextvoice >/dev/null 2>&1; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run -d --network host --name nextvoice-ci-api \
+            -e SERVER_ADDRESS=127.0.0.1 \
+            -e NEXTVOICE_DATABASE_URL=jdbc:postgresql://127.0.0.1:15439/nextvoice \
+            -e NEXTVOICE_DB_USER=nextvoice -e NEXTVOICE_DB_PASSWORD \
+            -e NEXTVOICE_ISSUER_URI=http://127.0.0.1:18199/realms/fixture \
+            -e NEXTVOICE_JWKS_URI=http://127.0.0.1:18199/jwks \
+            -e NEXTVOICE_INSTITUTION_ID=synthetic-institution \
+            -e NEXTORG_URL= -e NEXTRESULT_URL= -e NEXTVOICE_IDENTITY_URL= \
+            "$IMAGE" >/dev/null
+          python3 .github/smoke/nextvoice-local.py test "$tmp/fixture.pem"
+          count=$(docker exec nextvoice-ci-db psql -U nextvoice -d nextvoice -Atc 'select count(*) from flyway_schema_history where success')
+          test "$count" = 8
+          echo "Verified $count versioned PostgreSQL migrations on the empty synthetic database."
+          docker restart nextvoice-ci-api >/dev/null
+          python3 .github/smoke/nextvoice-local.py restart "$tmp/fixture.pem"
+      - name: Assemble ephemeral test artifact and corresponding source
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          docker save "$IMAGE" | gzip -1 > evidence/nextvoice-amd64.tar.gz
+          git -C pinned-source archive --format=tar.gz --prefix=nextvoice-001ebe2a/ "$SOURCE" > evidence/corresponding-source.tar.gz
+          docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE" > evidence/image-provenance.txt
+          (cd evidence && sha256sum *.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nextvoice-amd64-001ebe2a-test-only
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
