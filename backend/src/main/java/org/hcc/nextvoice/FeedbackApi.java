@@ -18,20 +18,20 @@ class FeedbackApi {
     record Create(@NotNull Kind kind, @NotBlank @Size(max=160) String title,
                   @NotBlank @Size(min=10,max=10000) String description,
                   @NotNull @Pattern(regexp="en|tr|de|ar") String language,
-                  @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId) { }
+                  @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId, UUID qrPresetId) { }
     record Destination(String type,String id,String unitId,String unitName,String unitKind) { }
-    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,String createdVia,String beneficiaryLabel,String closureState) { }
+    record Item(UUID id, String trackingNumber, String kind, String title, String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,String createdVia,String beneficiaryLabel,String closureState,String intakeChannel) { }
     record Detail(UUID id, String trackingNumber, String kind, String title, String description,
-                  String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,List<Action> events,String createdVia,String beneficiaryLabel,Closure closure) { }
+                  String status, String language, Instant createdAt, Destination destination,long caseVersion,Destination assignment,List<Action> events,String createdVia,String beneficiaryLabel,Closure closure,String intakeChannel) { }
     record Closure(UUID id,String state,Instant requestedAt,Instant respondedAt,String ratingStatus,Integer score,String comment,long assessmentRevision,Instant assessmentUpdatedAt){}
     record Action(String operation,String message,String unitName,String unitKind,Instant createdAt,long caseVersion,String audience,String origin){}
     record Listing(List<Item> items, int page, int pageSize, long total, boolean hasNext) { }
-    private final FeedbackService service;private final OwnerTracking tracking;
-    FeedbackApi(FeedbackService service,OwnerTracking tracking) { this.service=service;this.tracking=tracking; }
+    private final FeedbackService service;private final OwnerTracking tracking;private final QrProjects qrProjects;
+    FeedbackApi(FeedbackService service,OwnerTracking tracking,QrProjects qrProjects) { this.service=service;this.tracking=tracking;this.qrProjects=qrProjects; }
     @PostMapping
     ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt principal, @RequestHeader("Idempotency-Key") UUID key,
                                   @Valid @RequestBody Create request) {
-        var result=service.create(principal.getSubject(),key,request);
+        var result=service.create(principal.getSubject(),key,request,qrProjects.projectFor(principal,request.qrPresetId()));
         var response=ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .cacheControl(CacheControl.noStore()).location(URI.create("/api/nextvoice/feedback/"+result.feedback().publicId));
         return response.body(service.detail(result.feedback()));
