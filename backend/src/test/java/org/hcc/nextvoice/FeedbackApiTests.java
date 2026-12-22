@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
+@SpringBootTest(properties="nextvoice.independent-review.enabled=true") @AutoConfigureMockMvc @ActiveProfiles("test")
 @Import(FeedbackApiTests.Tokens.class)
 class FeedbackApiTests {
     static final String ISSUER="https://identity.example.invalid/realms/test";
@@ -82,6 +82,14 @@ class FeedbackApiTests {
             String body=exchange.getRequestURI().getPath().equals("/identity/users")?"["+user+",{\"id\":\"technical\",\"username\":\"service-account-test\",\"enabled\":true,\"serviceAccountClientId\":\"technical-client\"}]":user;
             byte[] bytes=body.getBytes(StandardCharsets.UTF_8);exchange.sendResponseHeaders(identityStatus.get(),bytes.length);exchange.getResponseBody().write(bytes);exchange.close();
         });
+        directory.createContext("/api/nextproject/projects", exchange->{
+            String[] path=exchange.getRequestURI().getPath().split("/");
+            if(path.length!=6||!"qr-target".equals(path[5])||exchange.getRequestHeaders().getFirst("Authorization")==null){
+                exchange.sendResponseHeaders(403,-1);exchange.close();return;}
+            var body=("{\"id\":\""+path[4]+"\"}").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);exchange.close();
+        });
+        properties.add("NEXTVOICE_QR_PROJECT_URL",()->"http://127.0.0.1:"+directory.getAddress().getPort());
         directory.start();properties.add("nextvoice.nextorg.token-url",()->"http://127.0.0.1:"+directory.getAddress().getPort()+"/token");
         properties.add("nextvoice.identity.admin-url",()->"http://127.0.0.1:"+directory.getAddress().getPort()+"/identity");
         properties.add("nextvoice.identity.token-url",()->"http://127.0.0.1:"+directory.getAddress().getPort()+"/identity-token");
@@ -91,6 +99,7 @@ class FeedbackApiTests {
     }
     @AfterAll static void stopDirectory() {if(directory!=null)directory.stop(0);}
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.jdbc.core.simple.JdbcClient reviewJdbc;
     @Autowired ObjectMapper json;
     @Autowired FeedbackRepository repository;
     @Autowired CaseEventRepository caseEvents;
@@ -101,7 +110,7 @@ class FeedbackApiTests {
     @Autowired ResultOutboxRepository resultOutbox;
     @Autowired UnitRepresentativeRepository representatives;
     @Autowired RepresentativeAuditRepository representativeAudit;
-    @BeforeEach void clean() {resultOutbox.deleteAll();assessmentRevisions.deleteAll();closures.deleteAll();representativeAudit.deleteAll();representatives.deleteAll();caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
+    @BeforeEach void clean() {reviewJdbc.sql("DELETE FROM voice_feedback_qr_presets").update();reviewJdbc.sql("DELETE FROM voice_independent_reviews").update();resultOutbox.deleteAll();assessmentRevisions.deleteAll();closures.deleteAll();representativeAudit.deleteAll();representatives.deleteAll();caseEvents.deleteAll();repository.deleteAll();directoryStatus.set(200);directoryBody.set(CATALOG);readerTokens.invalidate();identityTokens.invalidate();identityStatus.set(200);beneficiaryEnabled.set(true);tokenStatus.set(200);tokenRequests.set(0);directory401s.set(0);issuedToken.set(null);lastDirectoryBearer.set(null);}
     String token(String owner) {return token(owner,ISSUER,"nextvoice-api",Instant.now().plusSeconds(600));}
     String token(String owner,String issuer,String audience,Instant expires) {
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
@@ -216,15 +225,61 @@ class FeedbackApiTests {
         directory401s.set(1);create("participant-a",UUID.randomUUID(),routed("faculty-a"),201);
         assertEquals(2,tokenRequests.get());assertEquals("Bearer synthetic-reader-2",lastDirectoryBearer.get());
     }
-    String operator(String scope,String... roles){
+    String operator(String scope,String... roles){return operatorAs("synthetic-center-operator",scope,roles);}
+    String operatorAs(String subject,String scope,String... roles){
         var encoder=new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(KEY)));
-        var claims=JwtClaimsSet.builder().issuer(ISSUER).subject("synthetic-center-operator").audience(List.of("nextvoice-api")).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600)).claim("institution_id",scope).claim("realm_access",Map.of("roles",List.of(roles))).build();
+        var claims=JwtClaimsSet.builder().issuer(ISSUER).subject(subject).audience(List.of("nextvoice-api")).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(600)).claim("institution_id",scope).claim("realm_access",Map.of("roles",List.of(roles))).build();
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(),claims)).getTokenValue();
     }
     String operator(){return operator("synthetic.example","nextvoice.center.view","nextvoice.center.assign","nextvoice.center.respond","nextvoice.center.resolve","nextvoice.center.create");}
     tools.jackson.databind.JsonNode newCase() throws Exception{return json.readTree(create("participant-a",UUID.randomUUID(),body("Center test feedback"),201));}
     String action(String identity,String id,String operation,UUID key,Map<String,Object> data,int expected) throws Exception{
         return mvc.perform(post("/api/nextvoice/center/feedback/"+id+"/"+operation).header("Authorization","Bearer "+identity).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(data))).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();
+    }
+    private static final String REVIEW_QUEUE="/api/nextvoice/center/independent-reviews";
+    private org.springframework.test.web.servlet.ResultActions requestReview(String subject,String path,UUID key,long version,String reason) throws Exception {
+        return mvc.perform(post(path).header("Authorization","Bearer "+token(subject)).header("Idempotency-Key",key)
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version",version,"reason",reason))));
+    }
+    @Test void independentReviewOwnerRequestIsSeparateVersionedAndIdempotent() throws Exception {
+        String id=newCase().get("id").asText();
+        String path="/api/nextvoice/feedback/"+id+"/independent-reviews";
+        String reason="The final response should be reviewed independently.";
+        UUID key=UUID.randomUUID();
+        requestReview("participant-a",path,key,0,reason).andExpect(status().isConflict());
+        action(operator(),id,"resolve",UUID.randomUUID(),Map.of("version",0,"message","The original center provided a resolution."),200);
+        requestReview("participant-b",path,key,1,reason).andExpect(status().isNotFound());
+        requestReview("participant-a",path,key,0,reason).andExpect(status().isConflict());
+        requestReview("participant-a",path,key,1,"too short").andExpect(status().isBadRequest());
+        String first=requestReview("participant-a",path,key,1,reason).andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.resolutionVersion").value(1))
+            .andExpect(jsonPath("$.owner").doesNotExist()).andReturn().getResponse().getContentAsString();
+        assertEquals(json.readTree(first),json.readTree(requestReview("participant-a",path,key,1,reason).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()));
+        requestReview("participant-a",path,key,1,"A changed reason for independent review.").andExpect(status().isConflict());
+        requestReview("participant-a",path,UUID.randomUUID(),1,reason).andExpect(status().isConflict());
+        mvc.perform(get(path).header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get(path).header("Authorization","Bearer "+token("participant-b"))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/nextvoice/feedback/"+id).header("Authorization","Bearer "+token("participant-a")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.caseVersion").value(1)).andExpect(jsonPath("$.status").value("RESOLVED"));
+        assertEquals(1,caseEvents.count());
+        assertEquals(1,closures.count());
+    }
+    @Test void independentQueueExcludesOriginalRespondersDecidersAndOwnersEvenWithRole() throws Exception {
+        String id=newCase().get("id").asText();
+        action(operatorAs("earlier-responder","synthetic.example","nextvoice.center.view","nextvoice.center.respond"),id,"respond",UUID.randomUUID(),
+            Map.of("version",0,"message","The first responder provided a substantial response."),200);
+        action(operator(),id,"resolve",UUID.randomUUID(),Map.of("version",1,"message","Original decider finished the case resolution."),200);
+        requestReview("participant-a","/api/nextvoice/feedback/"+id+"/independent-reviews",UUID.randomUUID(),2,"The original decision requires independent review.").andExpect(status().isOk());
+        String[] roles={"nextvoice.center.view","nextvoice.center.independent-review"};
+        mvc.perform(get(REVIEW_QUEUE).header("Authorization","Bearer "+operator())).andExpect(status().isForbidden());
+        mvc.perform(get(REVIEW_QUEUE).header("Authorization","Bearer "+operatorAs("independent","another.example",roles))).andExpect(status().isForbidden());
+        for(String excluded:List.of("participant-a","synthetic-center-operator","earlier-responder")) {
+            mvc.perform(get(REVIEW_QUEUE).header("Authorization","Bearer "+operatorAs(excluded,"synthetic.example",roles)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+        }
+        mvc.perform(get(REVIEW_QUEUE+"?size=1").header("Authorization","Bearer "+operatorAs("independent","synthetic.example",roles)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1)).andExpect(jsonPath("$.items[0].feedbackId").value(id))
+            .andExpect(jsonPath("$.items[0].actor").doesNotExist()).andExpect(jsonPath("$.hasNext").value(false));
     }
     @Test void centerRequiresExactViewActionAndInstitutionPermissions() throws Exception{
         String id=newCase().get("id").asText();
@@ -278,8 +333,8 @@ class FeedbackApiTests {
         }
     }
     @Test void centerCreatesForValidatedRegisteredOwnerWithAutomaticProvenanceAndReplay() throws Exception{
-        UUID key=UUID.randomUUID();String data=json.writeValueAsString(Map.of("beneficiaryId",BENEFICIARY,"feedback",json.readTree(body("On behalf of registered beneficiary"))));
-        var first=mvc.perform(post("/api/nextvoice/center/feedback").header("Authorization","Bearer "+operator()).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(data)).andExpect(status().isCreated()).andExpect(jsonPath("$.createdVia").value("NEXTVOICE_CENTER")).andExpect(jsonPath("$.beneficiaryLabel").value("Synthetic Beneficiary")).andExpect(jsonPath("$.createdBy").doesNotExist()).andReturn().getResponse().getContentAsString();
+        UUID key=UUID.randomUUID();String data=json.writeValueAsString(Map.of("beneficiaryId",BENEFICIARY,"intakeChannel","PHONE","feedback",json.readTree(body("On behalf of registered beneficiary"))));
+        var first=mvc.perform(post("/api/nextvoice/center/feedback").header("Authorization","Bearer "+operator()).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(data)).andExpect(status().isCreated()).andExpect(jsonPath("$.createdVia").value("NEXTVOICE_CENTER")).andExpect(jsonPath("$.intakeChannel").value("PHONE")).andExpect(jsonPath("$.beneficiaryLabel").value("Synthetic Beneficiary")).andExpect(jsonPath("$.createdBy").doesNotExist()).andReturn().getResponse().getContentAsString();
         var record=json.readTree(first);String id=record.get("id").asText();
         mvc.perform(get("/api/nextvoice/feedback/"+id).header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.createdVia").value("NEXTVOICE_CENTER"));
         mvc.perform(get("/api/nextvoice/feedback/"+id).header("Authorization","Bearer "+token("synthetic-center-operator"))).andExpect(status().isNotFound());
@@ -386,5 +441,55 @@ class FeedbackApiTests {
         String history="/api/nextvoice/feedback/"+record.get("id").asText()+"/closure/"+record.at("/closure/id").asText()+"/revisions";
         mvc.perform(get(history).header("Authorization","Bearer "+token("other-person"))).andExpect(status().isNotFound());mvc.perform(get(history).header("Authorization","Bearer "+token(BENEFICIARY))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(3));
         assertTrue(resultOutbox.findAll().stream().noneMatch(e->e.payload.contains("private corrected")));
+    }
+
+    @Test void qrKeyOpensOnlyPublicPrefillAfterAuthenticationAndLibraryIsOwnerOnly() throws Exception {
+        var id=UUID.randomUUID();
+        String library="/api/nextvoice/center/qr-presets", open="/api/nextvoice/qr-presets/"+id;
+        String owner=operator("synthetic.example","nextvoice.center.view","nextstorage.view","nextstorage.create");
+        String payload=json.writeValueAsString(Map.of("kind","","topic","Asansör","place","","target","@central","text","Hazır metin.",
+            "objectId",UUID.randomUUID().toString(),"version",UUID.randomUUID().toString()));
+        mvc.perform(put(library+"/"+id).header("Authorization","Bearer "+operator()).contentType(MediaType.APPLICATION_JSON).content(payload))
+            .andExpect(status().isForbidden());
+        mvc.perform(put(library+"/"+id).header("Authorization","Bearer "+owner).contentType(MediaType.APPLICATION_JSON).content(payload))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.preset.topic").value("Asansör"));
+        mvc.perform(put(library+"/"+id).header("Authorization","Bearer "+owner).contentType(MediaType.APPLICATION_JSON).content(payload))
+            .andExpect(status().isOk());
+        mvc.perform(get(open)).andExpect(status().isUnauthorized());
+        mvc.perform(get(open).header("Authorization","Bearer "+token("participant-a")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.text").value("Hazır metin."))
+            .andExpect(jsonPath("$.objectId").doesNotExist()).andExpect(jsonPath("$.version").doesNotExist());
+        mvc.perform(get(library).header("Authorization","Bearer "+token("participant-a"))).andExpect(status().isForbidden());
+        mvc.perform(get(library).header("Authorization","Bearer "+owner)).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get("/api/nextvoice/qr-presets/"+UUID.randomUUID()).header("Authorization","Bearer "+token("participant-a")))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test void qrProjectUsesTheSavedAssociationAndExposesOnlyReferences() throws Exception {
+        UUID project=UUID.randomUUID(), preset=UUID.randomUUID(), key=UUID.randomUUID();
+        String design=operator("synthetic.example","nextvoice.center.view","nextvoice.center.projects",
+            "nextstorage.view","nextstorage.create","nextproject.view","nextproject.update");
+        var value=Map.of("kind","","topic","Synthetic QR","place","","target","@central","text","",
+            "objectId",UUID.randomUUID(),"version",UUID.randomUUID(),"projectId",project);
+        String path="/api/nextvoice/center/qr-presets/"+preset;
+        var common=MediaType.APPLICATION_JSON;
+        mvc.perform(put(path).header("Authorization","Bearer "+operator("synthetic.example","nextvoice.center.view","nextstorage.view","nextstorage.create"))
+            .contentType(common).content(json.writeValueAsString(value))).andExpect(status().isForbidden());
+        mvc.perform(put(path).header("Authorization","Bearer "+design).contentType(common).content(json.writeValueAsString(value)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.preset.projectId").value(project.toString()));
+        mvc.perform(get("/api/nextvoice/qr-presets/"+preset).header("Authorization","Bearer "+token("owner")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.projectId").doesNotExist());
+        var submit=Map.of("kind","PROBLEM","title","Synthetic QR source","description","Synthetic description for the QR project test.","language","en","qrPresetId",preset);
+        String owner=operatorAs("synthetic-owner","synthetic.example");
+        mvc.perform(post("/api/nextvoice/feedback").header("Authorization","Bearer "+token("outside-owner")).header("Idempotency-Key",key)
+            .contentType(common).content(json.writeValueAsString(submit))).andExpect(status().isForbidden());
+        for(int code:List.of(201,200))mvc.perform(post("/api/nextvoice/feedback").header("Authorization","Bearer "+owner).header("Idempotency-Key",key)
+            .contentType(common).content(json.writeValueAsString(submit))).andExpect(status().is(code)).andExpect(jsonPath("$.projectId").doesNotExist());
+        String links="/api/nextvoice/integration/projects/"+project+"/qr-feedback";
+        mvc.perform(get(links).header("Authorization","Bearer "+owner)).andExpect(status().isForbidden());
+        mvc.perform(get(links).header("Authorization","Bearer "+operator("other.example","nextproject.view"))).andExpect(status().isForbidden());
+        mvc.perform(get(links).header("Authorization","Bearer "+operator("synthetic.example","nextproject.view")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].feedbackId").isString()).andExpect(jsonPath("$[0].description").doesNotExist());
     }
 }

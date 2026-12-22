@@ -32,7 +32,7 @@ class CenterService {
     }
     java.util.List<IdentityDirectory.Person> people(Jwt identity,String query){authorization.require(identity,"create");return identities.search(query);}
     record NewCase(FeedbackApi.Detail detail,boolean created){}
-    NewCase createFor(Jwt identity,String beneficiary,UUID key,FeedbackApi.Create request){authorization.require(identity,"create");var result=views.createAs(beneficiary,identity.getSubject(),"NEXTVOICE_CENTER",key,request,()->identities.user(beneficiary).displayName());return new NewCase(views.detail(result.feedback(),true),result.created());}
+    NewCase createFor(Jwt identity,String beneficiary,UUID key,FeedbackApi.Create request,CenterApi.IntakeChannel intakeChannel){authorization.require(identity,"create");var result=views.createAs(beneficiary,identity.getSubject(),"NEXTVOICE_CENTER",key,request,intakeChannel,()->identities.user(beneficiary).displayName());return new NewCase(views.detail(result.feedback(),true),result.created());}
     FeedbackApi.Listing list(Jwt identity,String status,int page,int size){
         authorization.require(identity,"view");if(page<0||page>100000||size<1||size>50)bad();
         if(status!=null&&status.isBlank())status=null;

@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.*;
 class CenterApi {
     record Assignment(@Min(0) long version,@NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:-]{0,99}") String unitId,@NotBlank @Size(min=10,max=10000) String message){}
     record Message(@Min(0) long version,@NotBlank @Size(min=10,max=10000) String message){}
-    record OnBehalf(@NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}") String beneficiaryId,@NotNull @Valid FeedbackApi.Create feedback){}
+    enum IntakeChannel { PHONE, IN_PERSON, EMAIL, OTHER }
+    record OnBehalf(@NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}") String beneficiaryId,@NotNull @Valid FeedbackApi.Create feedback,IntakeChannel intakeChannel){}
     private final CenterService service;
     CenterApi(CenterService service){this.service=service;}
     @GetMapping("/beneficiaries") ResponseEntity<java.util.List<IdentityDirectory.Person>> people(@AuthenticationPrincipal Jwt identity,@RequestParam String query){return ok(service.people(identity,query));}
-    @PostMapping ResponseEntity<FeedbackApi.Detail> createFor(@AuthenticationPrincipal Jwt identity,@RequestHeader("Idempotency-Key") UUID key,@Valid @RequestBody OnBehalf request){var result=service.createFor(identity,request.beneficiaryId(),key,request.feedback());return ResponseEntity.status(result.created()?HttpStatus.CREATED:HttpStatus.OK).cacheControl(CacheControl.noStore()).body(result.detail());}
+    @PostMapping ResponseEntity<FeedbackApi.Detail> createFor(@AuthenticationPrincipal Jwt identity,@RequestHeader("Idempotency-Key") UUID key,@Valid @RequestBody OnBehalf request){var result=service.createFor(identity,request.beneficiaryId(),key,request.feedback(),request.intakeChannel());return ResponseEntity.status(result.created()?HttpStatus.CREATED:HttpStatus.OK).cacheControl(CacheControl.noStore()).body(result.detail());}
     @GetMapping ResponseEntity<FeedbackApi.Listing> list(@AuthenticationPrincipal Jwt identity,@RequestParam(required=false) String status,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return ok(service.list(identity,status,page,size));}
     @GetMapping("/{id}") ResponseEntity<FeedbackApi.Detail> detail(@AuthenticationPrincipal Jwt identity,@PathVariable UUID id){return ok(service.detail(identity,id));}
     @PostMapping("/{id}/assign") ResponseEntity<FeedbackApi.Detail> assign(@AuthenticationPrincipal Jwt identity,@PathVariable UUID id,@RequestHeader("Idempotency-Key") UUID key,@Valid @RequestBody Assignment request){return ok(service.act(identity,id,key,"ASSIGNED",request.version(),request.unitId(),request.message()));}

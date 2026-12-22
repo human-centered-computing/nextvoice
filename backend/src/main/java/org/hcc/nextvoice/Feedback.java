@@ -30,7 +30,9 @@ class Feedback {
     @Column(name="case_updated_at",nullable=false) Instant caseUpdatedAt;
     @Column(name="resolved_at") Instant resolvedAt;
     @Column(name="created_by_subject",updatable=false,nullable=false,length=200) String createdBy;
+    @Column(name="intake_channel",updatable=false,length=24) String intakeChannel;
     @Column(name="created_via",updatable=false,nullable=false,length=24) String createdVia;
     @Column(name="beneficiary_label",updatable=false,length=200) String beneficiaryLabel;
+    @Column(name="qr_project_id",updatable=false) UUID qrProjectId;
     protected Feedback() { }
 }
